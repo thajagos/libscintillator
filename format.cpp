@@ -81,9 +81,9 @@
 #define DEFAULT_INSET_PALETTE_AXIS_TERTIARY_DIV		0
 
 #define DEFAULT_PALETTE_MARGIN				5
-#define DEFAULT_PALETTE_WIDTH				25
+#define DEFAULT_PALETTE_WIDTH				50
 #define DEFAULT_INSET_PALETTE_MARGIN		5
-#define DEFAULT_INSET_PALETTE_WIDTH			15
+#define DEFAULT_INSET_PALETTE_WIDTH			20
 
 #define DEFAULT_DISPLAY_STATS				kFALSE
 #define DEFAULT_INSET_DISPLAY_STATS			kFALSE
@@ -273,25 +273,14 @@ struct axisFormat FormatManager::PaletteAxisFormat() {
 	};
 }
 
-/*
-struct paletteFormat FormatManager::PaletteFormat() {
-	
-	return {
-		palette_div,			// div
-		palette_margin,			// margin
-		palette_width			// width
-	};
-}
-*/
-
 struct histFormat1D FormatManager::HistFormat1D() {
 	
 	return { 
 		display_stats,			// setStats
 		line_width,				// lineWidth
 		default_line_color,		// lineColor
-		this->XAxisFormat(),	// xAxisFormat
-		this->YAxisFormat()		// yAxisFormat
+		XAxisFormat(),			// xAxisFormat
+		YAxisFormat()			// yAxisFormat
 	};
 }
 
@@ -301,11 +290,11 @@ struct histFormat2D FormatManager::HistFormat2D() {
 		display_stats,				// setStats
 		line_width,					// lineWidth
 		default_line_color,			// lineColor
-		this->XAxisFormat(),		// xAxisFormat
-		this->YAxisFormat(),		// yAxisFormat
-		palette_margin,				// paletteMargin
-		palette_width,				// paletteWidth
-		this->PaletteAxisFormat()	// paletteAxisFormat
+		XAxisFormat(),				// xAxisFormat
+		YAxisFormat(),				// yAxisFormat
+		PaletteMargin(),			// paletteMargin
+		PaletteWidth(),				// paletteWidth
+		PaletteAxisFormat()			// paletteAxisFormat
 	};
 }
 
@@ -360,25 +349,14 @@ struct axisFormat FormatManager::InsetPaletteAxisFormat() {
 	};
 }
 
-/*
-struct paletteFormat FormatManager::InsetPaletteFormat() {
-	
-	return {
-		palette_div,				// div
-		inset_palette_margin,		// margin
-		inset_palette_width			// width
-	};
-}
-*/
-
 struct histFormat1D FormatManager::InsetHistFormat1D() {
 	
 	return { 
 		inset_display_stats,		// setStats
 		inset_line_width,			// lineWidth
 		inset_default_line_color,	// lineColor
-		this->InsetXAxisFormat(),	// xAxisFormat
-		this->InsetYAxisFormat()	// yAxisFormat
+		InsetXAxisFormat(),			// xAxisFormat
+		InsetYAxisFormat()			// yAxisFormat
 	};
 }
 
@@ -388,11 +366,11 @@ struct histFormat2D FormatManager::InsetHistFormat2D() {
 		inset_display_stats,				// setStats
 		inset_line_width,					// lineWidth
 		inset_default_line_color,			// lineColor
-		this->InsetXAxisFormat(),			// xAxisFormat
-		this->InsetYAxisFormat(),			// yAxisFormat
-		inset_palette_margin,				// paletteMargin
-		inset_palette_width,				// paletteWidth
-		this->InsetPaletteAxisFormat()		// paletteAxisFormat
+		InsetXAxisFormat(),					// xAxisFormat
+		InsetYAxisFormat(),					// yAxisFormat
+		InsetPaletteMargin(),				// paletteMargin
+		InsetPaletteWidth(),				// paletteWidth
+		InsetPaletteAxisFormat()			// paletteAxisFormat
 	};
 }
 
@@ -447,17 +425,6 @@ struct axisFormat FormatManager::DefaultPaletteAxisFormat() {
 	};
 }
 
-/*
-struct paletteFormat FormatManager::DefaultPaletteFormat() {
-	
-	return {
-		DEFAULT_PALETTE_DIV,			// div
-		DEFAULT_PALETTE_MARGIN,			// margin
-		DEFAULT_PALETTE_WIDTH			// width
-	};
-}
-*/
-
 struct histFormat1D FormatManager::DefaultHistFormat1D() {
 	
 	return { 
@@ -472,14 +439,14 @@ struct histFormat1D FormatManager::DefaultHistFormat1D() {
 struct histFormat2D FormatManager::DefaultHistFormat2D() {
 	
 	return { 
-		DEFAULT_DISPLAY_STATS,			// setStats
-		DEFAULT_LINE_WIDTH,				// lineWidth
-		DEFAULT_LINE_COLOR,				// lineColor
-		DefaultXAxisFormat(),			// xAxisFormat
-		DefaultYAxisFormat(),			// yAxisFormat
-		DEFAULT_PALETTE_MARGIN,			// paletteMargin
-		DEFAULT_PALETTE_WIDTH,			// paleteWidth
-		DefaultPaletteAxisFormat()		// paletteAxisFormat
+		DEFAULT_DISPLAY_STATS,						// setStats
+		DEFAULT_LINE_WIDTH,							// lineWidth
+		DEFAULT_LINE_COLOR,							// lineColor
+		DefaultXAxisFormat(),						// xAxisFormat
+		DefaultYAxisFormat(),						// yAxisFormat
+		DEFAULT_PALETTE_MARGIN * DEFAULT_DPI / 72,	// paletteMargin
+		DEFAULT_PALETTE_WIDTH * DEFAULT_DPI / 72,	// paleteWidth
+		DefaultPaletteAxisFormat()					// paletteAxisFormat
 	};
 }
 
@@ -534,17 +501,6 @@ struct axisFormat FormatManager::DefaultInsetPaletteAxisFormat() {
 	};
 }
 
-/*
-struct paletteFormat FormatManager::DefaultInsetPaletteFormat() {
-	
-	return {
-		DEFAULT_PALETTE_DIV,				// div
-		DEFAULT_INSET_PALETTE_MARGIN,		// margin
-		DEFAULT_INSET_PALETTE_WIDTH			// width
-	};
-}
-*/
-
 struct histFormat1D FormatManager::DefaultInsetHistFormat1D() {
 	
 	return { 
@@ -559,13 +515,13 @@ struct histFormat1D FormatManager::DefaultInsetHistFormat1D() {
 struct histFormat2D FormatManager::DefaultInsetHistFormat2D() {
 	
 	return { 
-		DEFAULT_INSET_DISPLAY_STATS,		// setStats
-		DEFAULT_INSET_LINE_WIDTH,			// lineWidth
-		DEFAULT_INSET_LINE_COLOR,			// lineColor
-		DefaultInsetXAxisFormat(),			// xAxisFormat
-		DefaultInsetYAxisFormat(),			// yAxisFormat
-		DEFAULT_INSET_PALETTE_MARGIN,		// paletteMargin
-		DEFAULT_INSET_PALETTE_WIDTH,		// paletteWidth
-		DefaultInsetPaletteAxisFormat()		// paletteAxisFormat
+		DEFAULT_INSET_DISPLAY_STATS,						// setStats
+		DEFAULT_INSET_LINE_WIDTH,							// lineWidth
+		DEFAULT_INSET_LINE_COLOR,							// lineColor
+		DefaultInsetXAxisFormat(),							// xAxisFormat
+		DefaultInsetYAxisFormat(),							// yAxisFormat
+		DEFAULT_INSET_PALETTE_MARGIN * DEFAULT_DPI / 72,	// paletteMargin
+		DEFAULT_INSET_PALETTE_WIDTH * DEFAULT_DPI / 72,		// paletteWidth
+		DefaultInsetPaletteAxisFormat()						// paletteAxisFormat
 	};
 }

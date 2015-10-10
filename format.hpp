@@ -1,3 +1,6 @@
+#ifndef format_hpp
+#define format_hpp
+
 #include "TROOT.h"
 #include "TCanvas.h"
 #include "TPad.h"
@@ -293,13 +296,13 @@ public:
 	//void SetPaletteDiv(Int_t div) { palette_div = div; };
 	//Int_t PaletteDiv() { return palette_div; };
 	void SetPaletteMargin(Double_t margin) { palette_margin = margin; };
-	Double_t PaletteMargin() { return palette_margin; };
+	Double_t PaletteMargin() { return palette_margin * dpi / 72; };
 	void SetPaletteWidth(Double_t width) { palette_width = width; };
-	Double_t PaletteWidth() { return palette_width; };
+	Double_t PaletteWidth() { return palette_width * dpi / 72; };
 	void SetInsetPaletteMargin(Double_t margin) { inset_palette_margin = margin; };
-	Double_t InsetPaletteMargin() { return inset_palette_margin; };
+	Double_t InsetPaletteMargin() { return inset_palette_margin * dpi / 72; };
 	void SetInsetPaletteWidth(Double_t width) { inset_palette_width = width; };
-	Double_t InsetPaletteWidth() { return inset_palette_width; };
+	Double_t InsetPaletteWidth() { return inset_palette_width * dpi / 72; };
 	
 	void SetDisplayStats(Bool_t value) { display_stats = value; };
 	Bool_t DisplayStats() { return display_stats; };
@@ -392,3 +395,6 @@ struct axisFormat default_inset_yaxis_format = {	kTRUE,				// setDecimals
 
 struct histFormat default_inset_hist_format = {kFALSE, inset_line_width, kBlue+2, default_inset_xaxis_format, default_inset_yaxis_format};
 */
+
+
+#endif

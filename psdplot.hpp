@@ -16,7 +16,7 @@
 class PSD_plot {
 	
 public:
-	PSD_plot(TCanvas *canvas, const char *path, const char *name, size_t skiplines, FormatManager *fm = NULL);
+	PSD_plot(TPad *pad, const char *path, const char *name, size_t skiplines, FormatManager *fm = NULL);
 	virtual ~PSD_plot();
 	
 private:
@@ -26,7 +26,7 @@ private:
 	std::string plot_name;
 	std::string plot_title;
 	
-	TCanvas *canvas;
+	TPad *pad;
 	TNtupleD *data;
 	TH1D *calibration;
 	TH2D *plot;
@@ -42,15 +42,27 @@ private:
 	
 	struct histFormat1D calibration_format;
 	struct histFormat2D plot_format;
-	//struct paletteFormat palette_format;
+	
+	Bool_t is_calibrated;
+	
+	enum {PSDPLOT_PLOT, PSDPLOT_CALIBRATION} active_plot;
+	Bool_t plot_is_drawn;
+	
+	Double_t total_integral_threshold;
+	Double_t total_integral_scaling_factor;
 	
 	
 public:
 	TH1D *GetCalibration() { return calibration; };
 	TH2D *GetPlot() { return plot; };
 	
-	void DrawEnergyCalib() { calibration->Draw("AL"); };
-	void DrawPlot() { plot->Draw("COLZ"); };
+	Double_t XMin() { return x_min; };
+	void SetXMin(Double_t value);
+	Double_t XMax() { return x_max; };
+	void SetXMax(Double_t value);
+	
+	void DrawEnergyCalib();
+	void DrawPlot();
 	
 private:
 	Int_t ReadDataFromFile(const char *path, size_t skiplines);
@@ -59,6 +71,8 @@ private:
 	
 public:
 	void FormatPlot();
+	
+	void ScaleTotalIntegralData(Double_t value);
 	
 	
 };

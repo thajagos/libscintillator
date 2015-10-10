@@ -4,13 +4,14 @@
 #include <iostream>
 
 
-PSD_plot::PSD_plot(TCanvas *canvas, const char *path, const char *name, size_t skiplines, FormatManager *fm) :
+PSD_plot::PSD_plot(TPad *pad, const char *path, const char *name, size_t skiplines, FormatManager *fm) :
 	data_name(name),
 	calibration_name(name),
 	calibration_title(";Total Integral; Counts"),
 	plot_name(name),
-	plot_title("; Energy (keV-ee); Q_{Tail} / Q_{Total}"),
-	canvas(canvas),
+	plot_title("; Total Integral; Q_{Tail} / Q_{Total}"),
+	//plot_title("; Energy (keV-ee); Q_{Tail} / Q_{Total}"),
+	pad(pad),
 	data(NULL),
 	calibration(NULL),
 	plot(NULL),
@@ -20,7 +21,11 @@ PSD_plot::PSD_plot(TCanvas *canvas, const char *path, const char *name, size_t s
 	file_read_format("i:j:height:total:slow:cc"),
 	delim(','),
 	plot_x_bins(100),
-	plot_y_bins(100) {
+	plot_y_bins(100),
+	is_calibrated(kFALSE),
+	plot_is_drawn(kFALSE),
+	total_integral_threshold(0.0),
+	total_integral_scaling_factor(1.0) {
 	
 	data_name.append(".data");
 	calibration_name.append(".calibration");
@@ -40,6 +45,7 @@ PSD_plot::PSD_plot(TCanvas *canvas, const char *path, const char *name, size_t s
 		plot_format = FormatManager::DefaultHistFormat2D();
 	}
 	
+	active_plot = PSDPLOT_PLOT;
 	CreateNewPlot();
 }
 
@@ -47,6 +53,31 @@ PSD_plot::~PSD_plot() {
 	delete data;
 	delete calibration;
 	delete plot;
+}
+
+void PSD_plot::DrawEnergyCalib() {
+	calibration->Draw("AL");
+}
+
+void PSD_plot::DrawPlot() {
+	plot_is_drawn = kTRUE;
+	plot->Draw("COLZ");
+}
+
+void PSD_plot::SetXMin(Double_t value) {
+	x_min = value;
+	if (active_plot == PSDPLOT_PLOT && plot_is_drawn) {
+		CreateNewPlot();
+		DrawPlot();
+	}
+}
+
+void PSD_plot::SetXMax(Double_t value) {
+	x_max = value;
+	if (active_plot == PSDPLOT_PLOT && plot_is_drawn) {
+		CreateNewPlot();
+		DrawPlot();
+	}
 }
 
 Int_t PSD_plot::ReadDataFromFile(const char *path, size_t skiplines) {
@@ -77,14 +108,35 @@ Int_t PSD_plot::CreateNewCalibration() {
 Int_t PSD_plot::CreateNewPlot() {
 	
 	delete plot;
-	delete palette;
+	//delete palette;
 	plot = new TH2D(plot_name.c_str(), plot_title.c_str(), plot_x_bins, x_min, x_max, plot_y_bins, plot_y_min, plot_y_max);
 	
-	data->Project(plot_name.c_str(), "cc:total");
+	//data->Project(plot_name.c_str(), "cc:total");
+	
+	// Step through data and calculate each value to fill into the plot
+	Long64_t datasize = data->GetEntries();
+	Double_t total, cc;
+	data->SetBranchAddress("total", &total);
+	data->SetBranchAddress("cc", &cc);
+	for (int i = 1; i <= datasize; i++) {
+		data->GetEntry(i);
+		if (total >= total_integral_threshold) {
+			plot->Fill(total * total_integral_scaling_factor, cc);
+		}
+	}
+	
+	// Find the x & y NDC coordinates of the edge of the histogram
+	Double_t ndc_x_max = (x_max - pad->GetX1()) / (pad->GetX2() - pad->GetX1());
+	
+	/***********************************************/
+	/************* CONTINUE HERE!!!!!***************/
+	/***********************************************/
+	
+	
+	
+	
 	
 	// Create the palette
-	
-	
 	palette = new TPaletteAxis(x_max + plot_format.paletteMargin, plot_y_min, x_max + plot_format.paletteMargin + plot_format.paletteWidth, plot_y_max, plot);
 	plot->GetListOfFunctions()->Add(palette, "palette");
 	
@@ -93,23 +145,19 @@ Int_t PSD_plot::CreateNewPlot() {
 	plot->Draw("COLZ");
 	canvas->Update();
 	
-	canvas->WaitPrimitive();
+	
 	palette = (TPaletteAxis *) plot->GetListOfFunctions()->FindObject("palette");
 	if (palette == NULL) {
 		std::cout << "palette is NULL!!!" << std::endl;
 	} else {
 		palette->SetY2NDC(plot_y_max / 2);
 	}
+	*/
 	
 	// Format the plot
 	FormatPlot();
 	
-	canvas->WaitPrimitive();
-	*/
-	
-	
-	
-	
+
 	
 	return 0;
 }
@@ -152,4 +200,12 @@ void PSD_plot::FormatPlot() {
 	plot->GetZaxis()->SetTitleSize(plot_format.paletteAxisFormat.titleSize);
 	plot->GetZaxis()->SetTitleOffset(plot_format.paletteAxisFormat.titleOffset);
 	plot->GetZaxis()->SetNdivisions(plot_format.paletteAxisFormat.primaryDiv, kTRUE);
+}
+
+void PSD_plot::ScaleTotalIntegralData(Double_t value) {
+	total_integral_scaling_factor = value;
+	CreateNewPlot();
+	if (active_plot == PSDPLOT_PLOT && plot_is_drawn) {
+		DrawPlot();
+	}
 }
