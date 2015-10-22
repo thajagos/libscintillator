@@ -74,6 +74,9 @@ public:
 	Double_t PlotYMax() { return plot_y_max; };
 	void SetPlotYMax(Double_t value);
 	
+	ENERGY_UNIT PlotEnergyUnit() { return plot_energy_unit; };
+	void SetPlotEnergyUnit(ENERGY_UNIT unit);
+	
 	void DrawCalibration();
 	void DrawPlot();
 	void DrawActive();
@@ -90,7 +93,8 @@ private:
 	void FormatPlot();
 	void FormatCalibration();
 	
-	Double_t GetEnergyUnitValue();
+	Double_t PlotEnergyUnitValue() { return UNITS::GetEnergyUnitValue(plot_energy_unit); };
+	std::string PlotEnergyUnitString() { return UNITS::GetEnergyUnitString(plot_energy_unit); };
 	
 public:
 	void ScaleTotalIntegralData(Double_t value);

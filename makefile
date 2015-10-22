@@ -1,5 +1,5 @@
 TARGET=psdplot
-OBJECTS= format.o
+OBJECTS= format.o units.o
 CXXFLAGS = -g -Wall -O0 -std=c++11 -shared -fPIC `root-config --cflags`
 LDLIBS=`root-config --glibs`
 CXX=g++

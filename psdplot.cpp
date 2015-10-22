@@ -29,7 +29,8 @@ PSD_plot::PSD_plot(TPad *pad, const char *path, const char *name, size_t skiplin
 	calibration_needs_update(kFALSE),
 	total_integral_threshold(0.0),
 	total_integral_scaling_factor(1.0),
-	compton_edge_position(NAN) {
+	compton_edge_position(NAN),
+	plot_energy_unit(UNIT_keV) {
 	
 	data_name.append("_data");
 	calibration_name.append("_calibration");
@@ -117,6 +118,16 @@ void PSD_plot::SetPlotYMax(Double_t value) {
 	DrawActive();
 }
 
+void PSD_plot::SetPlotEnergyUnit(ENERGY_UNIT unit) {
+	
+	plot_energy_unit = unit;
+	
+	
+	
+	plot_needs_update = kTRUE;
+	DrawActive();
+}
+
 Int_t PSD_plot::ReadDataFromFile(const char *path, size_t skiplines) {
 	
 	std::ifstream input(path);
@@ -164,8 +175,14 @@ Int_t PSD_plot::CreateNewCalibration() {
 Int_t PSD_plot::CreateNewPlot() {
 	
 	delete plot;
-	//delete palette;
-	plot = new TH2D(plot_name.c_str(), plot_title.c_str(), plot_x_bins, x_min * total_integral_scaling_factor, x_max * total_integral_scaling_factor, plot_y_bins, plot_y_min, plot_y_max);
+	
+	if (is_calibrated == kFALSE) {
+		plot_title = "; Total Integral; Q_{Tail} / Q_{Total}";
+	} else {
+		plot_title = "; Energy (" + PlotEnergyUnitString() + "-ee); Q_{Tail} / Q_{Total}";
+	}
+	
+	plot = new TH2D(plot_name.c_str(), plot_title.c_str(), plot_x_bins, x_min * total_integral_scaling_factor / PlotEnergyUnitValue(), x_max * total_integral_scaling_factor / PlotEnergyUnitValue(), plot_y_bins, plot_y_min, plot_y_max);
 	
 	// Step through data and calculate each value to fill into the plot
 	Long64_t datasize = data->GetEntries();
@@ -175,7 +192,7 @@ Int_t PSD_plot::CreateNewPlot() {
 	for (int i = 1; i <= datasize; i++) {
 		data->GetEntry(i);
 		if (total >= total_integral_threshold) {
-			plot->Fill(total * total_integral_scaling_factor, cc);
+			plot->Fill(total * total_integral_scaling_factor / PlotEnergyUnitValue(), cc);
 		}
 	}
 	data->ResetBranchAddresses();
@@ -194,7 +211,7 @@ Int_t PSD_plot::CreateNewPlot() {
 	*/
 	
 	// Find the x & y pixel coordinates of the edge of the histogram
-	Int_t px_max = pad->XtoPixel(x_max * total_integral_scaling_factor);
+	Int_t px_max = pad->XtoPixel(x_max * total_integral_scaling_factor / PlotEnergyUnitValue());
 	//Int_t py_min = pad->YtoPixel(y_min);
 	//Int_t py_max = pad->YtoPixel(y_max);
 	
@@ -317,23 +334,6 @@ void PSD_plot::FormatCalibration() {
 	calibration->GetYaxis()->SetNdivisions(plot_format.yAxisFormat.primaryDiv + 100*plot_format.yAxisFormat.secondaryDiv + 10000*plot_format.yAxisFormat.tertiaryDiv, kTRUE);
 }
 
-Double_t PSD_plot::GetEnergyUnitValue() {
-	switch (plot_energy_unit) {
-		case UNIT_eV: {
-			return eV;
-		}
-		case UNIT_keV: {
-			return keV;
-		}
-		case UNIT_MeV: {
-			return MeV;
-		}
-		case UNIT
-	
-	
-	}
-}
-
 void PSD_plot::ScaleTotalIntegralData(Double_t value) {
 	total_integral_scaling_factor = value;
 	CreateNewPlot();
@@ -350,7 +350,7 @@ Int_t PSD_plot::Calibrate(Double_t fit_start, Double_t fit_end, Double_t gamma_e
 	
 	Double_t compton_edge_energy = gamma_energy - gamma_energy / (1 + gamma_energy/(0.511*MeV)*2);
 	
-	std::cout << "Energy of the Compton Edge is: " << compton_edge_energy << std::endl;
+	std::cout << "Energy of the Compton Edge is: " << compton_edge_energy / PlotEnergyUnitValue() << " " << PlotEnergyUnitString() << std::endl;
 	
 	delete compton_edge;
 	compton_edge = new TF1("compton_edge", "[0] + [1] * ROOT::Math::erfc(-[2] + [3] * x)", fit_start, fit_end);
@@ -365,8 +365,7 @@ Int_t PSD_plot::Calibrate(Double_t fit_start, Double_t fit_end, Double_t gamma_e
 	
 	total_integral_scaling_factor = compton_edge_energy / compton_edge_position;
 	
-	plot_title = "; Energy (MeV-ee); Q_{Tail} / Q_{Total}";
-	
+	is_calibrated = kTRUE;
 	plot_needs_update = kTRUE;
 	calibration_needs_update = kTRUE;
 	DrawActive();
