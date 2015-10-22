@@ -7,7 +7,7 @@
 PSD_plot::PSD_plot(TPad *pad, const char *path, const char *name, size_t skiplines, FormatManager *fm) :
 	data_name(name),
 	calibration_name(name),
-	calibration_title(";Total Integral; Counts"),
+	calibration_title("; Total Integral; Counts"),
 	plot_name(name),
 	plot_title("; Total Integral; Q_{Tail} / Q_{Total}"),
 	//plot_title("; Energy (keV-ee); Q_{Tail} / Q_{Total}"),
@@ -16,20 +16,24 @@ PSD_plot::PSD_plot(TPad *pad, const char *path, const char *name, size_t skiplin
 	calibration(NULL),
 	plot(NULL),
 	palette(NULL),
+	compton_edge(NULL),
 	plot_y_min(0.0),
 	plot_y_max(1.0),
 	file_read_format("i:j:height:total:slow:cc"),
 	delim(','),
 	plot_x_bins(100),
 	plot_y_bins(100),
+	calib_bins(100),
 	is_calibrated(kFALSE),
-	plot_is_drawn(kFALSE),
+	plot_needs_update(kFALSE),
+	calibration_needs_update(kFALSE),
 	total_integral_threshold(0.0),
-	total_integral_scaling_factor(1.0) {
+	total_integral_scaling_factor(1.0),
+	compton_edge_position(NAN) {
 	
-	data_name.append(".data");
-	calibration_name.append(".calibration");
-	plot_name.append(".plot");
+	data_name.append("_data");
+	calibration_name.append("_calibration");
+	plot_name.append("_plot");
 	
 	ReadDataFromFile(path, skiplines);
 	
@@ -45,39 +49,72 @@ PSD_plot::PSD_plot(TPad *pad, const char *path, const char *name, size_t skiplin
 		plot_format = FormatManager::DefaultHistFormat2D();
 	}
 	
-	active_plot = PSDPLOT_PLOT;
-	CreateNewPlot();
+	active_plot = PSDPLOT_NONE;
 }
 
 PSD_plot::~PSD_plot() {
 	delete data;
 	delete calibration;
 	delete plot;
+	delete compton_edge;
 }
 
-void PSD_plot::DrawEnergyCalib() {
-	calibration->Draw("AL");
+void PSD_plot::DrawCalibration() {
+	
+	if (calibration == NULL || calibration_needs_update == kTRUE) {
+		CreateNewCalibration();
+	}
+	
+	active_plot = PSDPLOT_CALIBRATION;
+	calibration->Draw("L");
+	
+	if (compton_edge != NULL) {
+		compton_edge->Draw("LSAME");
+	}
 }
 
 void PSD_plot::DrawPlot() {
-	plot_is_drawn = kTRUE;
+	
+	if (plot == NULL || plot_needs_update == kTRUE) {
+		CreateNewPlot();
+	}
+	
+	active_plot = PSDPLOT_PLOT;
 	plot->Draw("COLZ");
+}
+
+void PSD_plot::DrawActive() {
+	if (active_plot == PSDPLOT_PLOT && plot_needs_update == kTRUE) {
+		DrawPlot();
+	} else if (active_plot == PSDPLOT_CALIBRATION && calibration_needs_update == kTRUE) {
+		DrawCalibration();
+	}
 }
 
 void PSD_plot::SetXMin(Double_t value) {
 	x_min = value;
-	if (active_plot == PSDPLOT_PLOT && plot_is_drawn) {
-		CreateNewPlot();
-		DrawPlot();
-	}
+	plot_needs_update = kTRUE;
+	calibration_needs_update = kTRUE;
+	DrawActive();
 }
 
 void PSD_plot::SetXMax(Double_t value) {
 	x_max = value;
-	if (active_plot == PSDPLOT_PLOT && plot_is_drawn) {
-		CreateNewPlot();
-		DrawPlot();
-	}
+	plot_needs_update = kTRUE;
+	calibration_needs_update = kTRUE;
+	DrawActive();
+}
+
+void PSD_plot::SetPlotYMin(Double_t value) {
+	plot_y_min = value;
+	plot_needs_update = kTRUE;
+	DrawActive();
+}
+
+void PSD_plot::SetPlotYMax(Double_t value) {
+	plot_y_max = value;
+	plot_needs_update = kTRUE;
+	DrawActive();
 }
 
 Int_t PSD_plot::ReadDataFromFile(const char *path, size_t skiplines) {
@@ -102,6 +139,25 @@ Int_t PSD_plot::ReadDataFromFile(const char *path, size_t skiplines) {
 
 Int_t PSD_plot::CreateNewCalibration() {
 	
+	delete calibration;
+	calibration = new TH1D(calibration_name.c_str(), calibration_title.c_str(), calib_bins, x_min, x_max);
+	
+	// Step through data and calculate each value to fill into the plot
+	Long64_t datasize = data->GetEntries();
+	Double_t total;
+	data->SetBranchAddress("total", &total);
+	for (int i = 1; i <= datasize; i++) {
+		data->GetEntry(i);
+		if (total >= total_integral_threshold) {
+			calibration->Fill(total);
+		}
+	}
+	data->ResetBranchAddresses();
+	
+	FormatCalibration();
+	
+	calibration_needs_update = kFALSE;
+	
 	return 0;
 }
 
@@ -109,9 +165,7 @@ Int_t PSD_plot::CreateNewPlot() {
 	
 	delete plot;
 	//delete palette;
-	plot = new TH2D(plot_name.c_str(), plot_title.c_str(), plot_x_bins, x_min, x_max, plot_y_bins, plot_y_min, plot_y_max);
-	
-	//data->Project(plot_name.c_str(), "cc:total");
+	plot = new TH2D(plot_name.c_str(), plot_title.c_str(), plot_x_bins, x_min * total_integral_scaling_factor, x_max * total_integral_scaling_factor, plot_y_bins, plot_y_min, plot_y_max);
 	
 	// Step through data and calculate each value to fill into the plot
 	Long64_t datasize = data->GetEntries();
@@ -124,9 +178,38 @@ Int_t PSD_plot::CreateNewPlot() {
 			plot->Fill(total * total_integral_scaling_factor, cc);
 		}
 	}
+	data->ResetBranchAddresses();
 	
+	// Format the plot
+	FormatPlot();
+	
+	plot->Draw("COLZ");
+	pad->Update();
+	
+	/*
 	// Find the x & y NDC coordinates of the edge of the histogram
 	Double_t ndc_x_max = (x_max - pad->GetX1()) / (pad->GetX2() - pad->GetX1());
+	Double_t ndc_y_min = (plot_y_min - pad->GetX1()) / (pad->GetX2() - pad->GetX1());
+	Double_t ndc_y_max = (plot_y_max - pad->GetX1()) / (pad->GetX2() - pad->GetX1());
+	*/
+	
+	// Find the x & y pixel coordinates of the edge of the histogram
+	Int_t px_max = pad->XtoPixel(x_max * total_integral_scaling_factor);
+	//Int_t py_min = pad->YtoPixel(y_min);
+	//Int_t py_max = pad->YtoPixel(y_max);
+	
+	// Calculate the palette x coordinates
+	Double_t pal_x_min = pad->PixeltoX(px_max + plot_format.paletteMargin);
+	Double_t pal_x_max = pad->PixeltoX(px_max + plot_format.paletteMargin + plot_format.paletteWidth);
+	//Double_t pal_y_min = pad->PixeltoY(py_min);
+	//Double_t pal
+	
+	
+	
+	
+	
+	
+	
 	
 	/***********************************************/
 	/************* CONTINUE HERE!!!!!***************/
@@ -135,29 +218,32 @@ Int_t PSD_plot::CreateNewPlot() {
 	
 	
 	
-	
+	/*
 	// Create the palette
-	palette = new TPaletteAxis(x_max + plot_format.paletteMargin, plot_y_min, x_max + plot_format.paletteMargin + plot_format.paletteWidth, plot_y_max, plot);
+	//palette = new TPaletteAxis(x_max + plot_format.paletteMargin, plot_y_min, x_max + plot_format.paletteMargin + plot_format.paletteWidth, plot_y_max, plot);
+	palette = new TPaletteAxis(pal_x_min, plot_y_min, pal_x_max, plot_y_max, plot);
 	plot->GetListOfFunctions()->Add(palette, "palette");
-	
+	*/
 	
 	/*
 	plot->Draw("COLZ");
 	canvas->Update();
-	
+	*/
 	
 	palette = (TPaletteAxis *) plot->GetListOfFunctions()->FindObject("palette");
 	if (palette == NULL) {
 		std::cout << "palette is NULL!!!" << std::endl;
 	} else {
-		palette->SetY2NDC(plot_y_max / 2);
+		palette->SetX1(pal_x_min);
+		palette->SetX2(pal_x_max);
+		palette->SetY1(plot_y_min);
+		palette->SetY2(plot_y_max);
 	}
-	*/
 	
-	// Format the plot
-	FormatPlot();
 	
-
+	
+	
+	plot_needs_update = kFALSE;
 	
 	return 0;
 }
@@ -202,10 +288,71 @@ void PSD_plot::FormatPlot() {
 	plot->GetZaxis()->SetNdivisions(plot_format.paletteAxisFormat.primaryDiv, kTRUE);
 }
 
+void PSD_plot::FormatCalibration() {
+	
+	calibration->SetStats(plot_format.setStats);
+	calibration->SetLineWidth(plot_format.lineWidth);
+	calibration->SetLineColor(plot_format.lineColor);
+	
+	// Format the X Axis
+	calibration->GetXaxis()->SetDecimals(plot_format.xAxisFormat.setDecimals);
+	calibration->GetXaxis()->CenterTitle(plot_format.xAxisFormat.centerTitle);
+	calibration->GetXaxis()->SetLabelFont(plot_format.xAxisFormat.labelFont);
+	calibration->GetXaxis()->SetLabelSize(plot_format.xAxisFormat.labelSize);
+	calibration->GetYaxis()->SetLabelOffset(plot_format.xAxisFormat.labelOffset);
+	calibration->GetXaxis()->SetTitleFont(plot_format.xAxisFormat.titleFont);
+	calibration->GetXaxis()->SetTitleSize(plot_format.xAxisFormat.titleSize);
+	calibration->GetXaxis()->SetTitleOffset(plot_format.xAxisFormat.titleOffset);
+	calibration->GetXaxis()->SetNdivisions(plot_format.xAxisFormat.primaryDiv + 100*plot_format.xAxisFormat.secondaryDiv + 10000*plot_format.xAxisFormat.tertiaryDiv,kTRUE);
+	
+	// Format the Y-Axis
+	calibration->GetYaxis()->SetDecimals(plot_format.yAxisFormat.setDecimals);
+	calibration->GetYaxis()->CenterTitle(plot_format.yAxisFormat.centerTitle);
+	calibration->GetYaxis()->SetLabelFont(plot_format.yAxisFormat.labelFont);
+	calibration->GetYaxis()->SetLabelSize(plot_format.yAxisFormat.labelSize);
+	calibration->GetYaxis()->SetLabelOffset(plot_format.yAxisFormat.labelOffset);
+	calibration->GetYaxis()->SetTitleFont(plot_format.yAxisFormat.titleFont);
+	calibration->GetYaxis()->SetTitleSize(plot_format.yAxisFormat.titleSize);
+	calibration->GetYaxis()->SetTitleOffset(plot_format.yAxisFormat.titleOffset);
+	calibration->GetYaxis()->SetNdivisions(plot_format.yAxisFormat.primaryDiv + 100*plot_format.yAxisFormat.secondaryDiv + 10000*plot_format.yAxisFormat.tertiaryDiv, kTRUE);
+}
+
 void PSD_plot::ScaleTotalIntegralData(Double_t value) {
 	total_integral_scaling_factor = value;
 	CreateNewPlot();
-	if (active_plot == PSDPLOT_PLOT && plot_is_drawn) {
+	if (active_plot == PSDPLOT_PLOT) {
 		DrawPlot();
 	}
+}
+
+Int_t PSD_plot::Calibrate(Double_t fit_start, Double_t fit_end, Double_t gamma_energy) {
+	
+	if (calibration == NULL || calibration_needs_update == kTRUE) {
+		CreateNewCalibration();
+	}
+	
+	Double_t compton_edge_energy = gamma_energy - gamma_energy / (1 + gamma_energy/0.511*2);
+	
+	std::cout << "Energy of the Compton Edge is: " << compton_edge_energy << std::endl;
+	
+	delete compton_edge;
+	compton_edge = new TF1("compton_edge", "[0] + [1] * ROOT::Math::erfc(-[2] + [3] * x)", fit_start, fit_end);
+	
+	Double_t par[4];
+	calibration->Fit(compton_edge, "RN");
+	compton_edge->GetParameters(&par[0]);
+	
+	compton_edge_position = par[2] / par[3];
+	
+	std::cout << "Position of the Compton Edge is: " << compton_edge_position << std::endl;
+	
+	total_integral_scaling_factor = compton_edge_energy / compton_edge_position;
+	
+	plot_title = "; Energy (MeV-ee); Q_{Tail} / Q_{Total}";
+	
+	plot_needs_update = kTRUE;
+	calibration_needs_update = kTRUE;
+	DrawActive();
+	
+	return 0;
 }

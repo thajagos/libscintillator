@@ -9,6 +9,7 @@
 #include "TH1D.h"
 #include "TH2D.h"
 #include "TPaletteAxis.h"
+#include "TF1.h"
 
 #include "format.hpp"
 
@@ -31,6 +32,7 @@ private:
 	TH1D *calibration;
 	TH2D *plot;
 	TPaletteAxis *palette;
+	TF1 *compton_edge;
 	
 	Double_t x_min, x_max;
 	Double_t plot_y_min, plot_y_max;
@@ -39,17 +41,21 @@ private:
 	char delim;
 	Int_t plot_x_bins;
 	Int_t plot_y_bins;
+	Int_t calib_bins;
 	
 	struct histFormat1D calibration_format;
 	struct histFormat2D plot_format;
 	
 	Bool_t is_calibrated;
 	
-	enum {PSDPLOT_PLOT, PSDPLOT_CALIBRATION} active_plot;
-	Bool_t plot_is_drawn;
+	enum active_plot {PSDPLOT_NONE, PSDPLOT_PLOT, PSDPLOT_CALIBRATION} active_plot;
+	Bool_t plot_needs_update;
+	Bool_t calibration_needs_update;
 	
 	Double_t total_integral_threshold;
 	Double_t total_integral_scaling_factor;
+	
+	Double_t compton_edge_position;
 	
 	
 public:
@@ -61,20 +67,33 @@ public:
 	Double_t XMax() { return x_max; };
 	void SetXMax(Double_t value);
 	
-	void DrawEnergyCalib();
+	Double_t PlotYMin() { return plot_y_min; };
+	void SetPlotYMin(Double_t value);
+	Double_t PlotYMax() { return plot_y_max; };
+	void SetPlotYMax(Double_t value);
+	
+	void DrawCalibration();
 	void DrawPlot();
+	void DrawActive();
+	
+	enum active_plot GetActivePlot() { return active_plot; };
+	
+	Double_t ComptonEdgePosition() { return compton_edge_position * total_integral_scaling_factor; };
 	
 private:
 	Int_t ReadDataFromFile(const char *path, size_t skiplines);
 	Int_t CreateNewCalibration();
 	Int_t CreateNewPlot();
 	
-public:
 	void FormatPlot();
+	void FormatCalibration();
 	
+public:
 	void ScaleTotalIntegralData(Double_t value);
 	
+	void ScaleCalibration(Double_t value) { calibration->Scale(value); };
 	
+	Int_t Calibrate(Double_t fit_start, Double_t fit_end, Double_t gamma_energy);
 };
 
 
