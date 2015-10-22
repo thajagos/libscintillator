@@ -317,6 +317,23 @@ void PSD_plot::FormatCalibration() {
 	calibration->GetYaxis()->SetNdivisions(plot_format.yAxisFormat.primaryDiv + 100*plot_format.yAxisFormat.secondaryDiv + 10000*plot_format.yAxisFormat.tertiaryDiv, kTRUE);
 }
 
+Double_t PSD_plot::GetEnergyUnitValue() {
+	switch (plot_energy_unit) {
+		case UNIT_eV: {
+			return eV;
+		}
+		case UNIT_keV: {
+			return keV;
+		}
+		case UNIT_MeV: {
+			return MeV;
+		}
+		case UNIT
+	
+	
+	}
+}
+
 void PSD_plot::ScaleTotalIntegralData(Double_t value) {
 	total_integral_scaling_factor = value;
 	CreateNewPlot();
@@ -331,7 +348,7 @@ Int_t PSD_plot::Calibrate(Double_t fit_start, Double_t fit_end, Double_t gamma_e
 		CreateNewCalibration();
 	}
 	
-	Double_t compton_edge_energy = gamma_energy - gamma_energy / (1 + gamma_energy/0.511*2);
+	Double_t compton_edge_energy = gamma_energy - gamma_energy / (1 + gamma_energy/(0.511*MeV)*2);
 	
 	std::cout << "Energy of the Compton Edge is: " << compton_edge_energy << std::endl;
 	

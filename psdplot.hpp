@@ -12,6 +12,7 @@
 #include "TF1.h"
 
 #include "format.hpp"
+#include "units.hpp"
 
 
 class PSD_plot {
@@ -57,6 +58,7 @@ private:
 	
 	Double_t compton_edge_position;
 	
+	ENERGY_UNIT plot_energy_unit;
 	
 public:
 	TH1D *GetCalibration() { return calibration; };
@@ -87,6 +89,8 @@ private:
 	
 	void FormatPlot();
 	void FormatCalibration();
+	
+	Double_t GetEnergyUnitValue();
 	
 public:
 	void ScaleTotalIntegralData(Double_t value);
