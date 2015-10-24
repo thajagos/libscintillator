@@ -494,13 +494,13 @@ Int_t PSD_plot::Calibrate(Double_t fit_start, Double_t fit_end, Double_t gamma_e
 	std::cout << "Energy of the Compton Edge is: " << compton_edge_energy / PlotEnergyUnitValue() << " " << PlotEnergyUnitString() << std::endl;
 	
 	delete compton_edge;
-	compton_edge = new TF1("compton_edge", "[0] + [1] * ROOT::Math::erfc(-[2] + [3] * x)", fit_start, fit_end);
+	compton_edge = new TF1("compton_edge", "[0] + [1] * ROOT::Math::erfc([2] * (x - [3]))", fit_start, fit_end);
 	
 	Double_t par[4];
 	calibration->Fit(compton_edge, "RN");
 	compton_edge->GetParameters(&par[0]);
 	
-	compton_edge_position = par[2] / par[3];
+	compton_edge_position = par[3];
 	
 	std::cout << "Position of the Compton Edge is: " << compton_edge_position << std::endl;
 	
@@ -512,6 +512,40 @@ Int_t PSD_plot::Calibrate(Double_t fit_start, Double_t fit_end, Double_t gamma_e
 	DrawActive();
 	
 	return 0;
+}
+
+Int_t PSD_plot::Calibrate(Double_t fit_start, Double_t fit_end, Double_t gamma_energy, Double_t edge_pos_guess, Double_t edge_width_guess) {
+	
+	if (calibration == NULL || calibration_needs_update == kTRUE) {
+		CreateNewCalibration();
+	}
+	
+	Double_t compton_edge_energy = gamma_energy - gamma_energy / (1 + gamma_energy/(0.511*MeV)*2);
+	
+	std::cout << "Energy of the Compton Edge is: " << compton_edge_energy / PlotEnergyUnitValue() << " " << PlotEnergyUnitString() << std::endl;
+	
+	delete compton_edge;
+	compton_edge = new TF1("compton_edge", "[0] + [1] * ROOT::Math::erfc(1/[2] * (x - [3]))", fit_start, fit_end);
+	compton_edge->SetParNames("Constant1", "Constant2", "Sigma", "Position");
+	compton_edge->SetParameter(2, edge_width_guess);
+	compton_edge->SetParameter(3, edge_pos_guess);
+	
+	Double_t par[4];
+	calibration->Fit(compton_edge, "RN");
+	compton_edge->GetParameters(&par[0]);
+	
+	compton_edge_position = par[3];
+	
+	std::cout << "Position of the Compton Edge is: " << compton_edge_position << std::endl;
+	
+	total_integral_scaling_factor = compton_edge_energy / compton_edge_position;
+	
+	is_calibrated = kTRUE;
+	plot_needs_update = kTRUE;
+	calibration_needs_update = kTRUE;
+	DrawActive();
+	
+	return 0;;
 }
 
 Int_t PSD_plot::CalculateFigureOfMerit(Double_t peak_cutoff) {

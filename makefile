@@ -23,3 +23,6 @@ uninstall:
 	rm -r $(INCLUDE_DIR)/$(INSTALL_NAME)
 	rm -r $(LIBRARY_DIR)/$(INSTALL_NAME)
 	
+clean:
+	rm *.o $(TARGET).so $(TARGET).d $(TARGET)_rdict.pcm $(TARGET).rootmap
+	

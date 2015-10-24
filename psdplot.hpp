@@ -128,6 +128,7 @@ public:
 	void ScaleCalibration(Double_t value) { calibration->Scale(value); };
 	
 	Int_t Calibrate(Double_t fit_start, Double_t fit_end, Double_t gamma_energy);
+	Int_t Calibrate(Double_t fit_start, Double_t fit_end, Double_t gamma_energy, Double_t edge_pos_guess, Double_t edge_width_guess);
 	
 	Int_t CalculateFigureOfMerit(Double_t peak_cutoff);
 	
