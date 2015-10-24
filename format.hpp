@@ -164,7 +164,9 @@ public:
 	void SetInsetDefaultLineColor(Color_t color) { inset_default_line_color = color; };
 	Color_t InsetDefaultLineColor () { return inset_default_line_color; };
 	
-	Float_t em() { return dpi / 72; };
+	Double_t DPI() { return dpi;}
+	void SetDPI(Double_t value) { dpi = value; };
+	Float_t Em() { return dpi / 72; };
 	void SetTextSize(Float_t pt_size) { text_size = pt_size; };
 	Float_t TextSize() { return text_size * dpi / 72; };
 	void SetNumberSize(Float_t pt_size) { number_size = pt_size; };
