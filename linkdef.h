@@ -4,6 +4,7 @@
 #pragma link off all functions;
 #pragma link C++ nestedclasses;
 
+#pragma link C++ defined_in "lightyield.hpp";
 #pragma link C++ defined_in "psdplot.hpp";
 
 #endif

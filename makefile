@@ -1,4 +1,3 @@
-TARGET=psdplot
 OBJECTS= format.o units.o
 CXXFLAGS = -g -Wall -O0 -std=c++11 -shared -fPIC `root-config --cflags`
 LDLIBS=`root-config --glibs`
@@ -9,20 +8,30 @@ INSTALL_NAME=root
 INCLUDE_DIR=$(INSTALL_LOC)/include
 LIBRARY_DIR=$(INSTALL_LOC)/lib
 
-$(TARGET): $(OBJECTS)
-	$(CXX) $(CXXFLAGS) $(LDLIBS) $(TARGET).cpp -o $(TARGET).so $(OBJECTS)
-	rootcling -f psdplot.d -rml $(TARGET).so -rmf $(TARGET).rootmap $(TARGET).hpp linkdef.h
+PSDPLOT_NAME=psdplot
+LIGHTYIELD_NAME=lightyield
+
+all: $(PSDPLOT_NAME) $(LIGHTYIELD_NAME)
+
+
+$(PSDPLOT_NAME): $(OBJECTS)
+	$(CXX) $(CXXFLAGS) $(LDLIBS) $(PSDPLOT_NAME).cpp -o $(PSDPLOT_NAME).so $(OBJECTS)
+	rootcling -f $(PSDPLOT_NAME).d -rml $(PSDPLOT_NAME).so -rmf $(PSDPLOT_NAME).rootmap $(PSDPLOT_NAME).hpp linkdef.h
+
+$(LIGHTYIELD_NAME): $(OBJECTS)
+	$(CXX) $(CXXFLAGS) $(LDLIBS) $(LIGHTYIELD_NAME).cpp -o $(LIGHTYIELD_NAME).so $(OBJECTS)
+	rootcling -f $(LIGHTYIELD_NAME).d -rml $(LIGHTYIELD_NAME).so -rmf $(LIGHTYIELD_NAME).rootmap $(LIGHTYIELD_NAME).hpp linkdef.h
 	
 install:
 	mkdir -p $(INCLUDE_DIR)/$(INSTALL_NAME)
 	mkdir -p $(LIBRARY_DIR)/$(INSTALL_NAME)
 	install  *.hpp $(INCLUDE_DIR)/$(INSTALL_NAME)
-	install  $(TARGET).so $(TARGET).d $(TARGET)_rdict.pcm $(TARGET).rootmap $(LIBRARY_DIR)/$(INSTALL_NAME)
+	install  *.so *.d *_rdict.pcm *.rootmap $(LIBRARY_DIR)/$(INSTALL_NAME)
 	
 uninstall:
 	rm -r $(INCLUDE_DIR)/$(INSTALL_NAME)
 	rm -r $(LIBRARY_DIR)/$(INSTALL_NAME)
 	
 clean:
-	rm *.o $(TARGET).so $(TARGET).d $(TARGET)_rdict.pcm $(TARGET).rootmap
+	rm *.o *.so *.d *_rdict.pcm *.rootmap
 	
