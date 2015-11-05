@@ -1,20 +1,14 @@
 #include "lightyield.hpp"
 
 #include <fstream>
+#include <iostream>
 
 #include <libgen.h>
 #include <string.h>
 
 
-LYStandard::LYStandard() :
-	gammaData(NULL),
-	gammaGraph(NULL),
-	PLData(NULL),
-	PLGraph(NULL) {
-		
-}
-
-LYStandard::LYStandard(TNtupleD *gamma_data, TNtupleD *pl_data) :
+LYStandard::LYStandard(const char *name, TNtupleD *gamma_data, TNtupleD *pl_data) :
+	name(name),
 	gammaData(gamma_data),
 	gammaGraph(NULL),
 	PLData(pl_data),
@@ -29,14 +23,76 @@ LYStandard::~LYStandard() {
 	delete PLGraph;
 }
 
-LYSample::LYSample() :
-	LYStandard(),
-	standard(NULL) {
+void LYStandard::DrawGammaGraph() {
 	
+	if (gammaGraph == NULL) {
+		CreateNewGammaGraph();
+	}
+	
+	gammaGraph->Draw();
 }
 
-LYSample::LYSample(TNtupleD *gamma_data, TNtupleD *pl_data, LYStandard *standard) :
-	LYStandard(gamma_data, pl_data),
+void LYStandard::DrawPLGraph() {
+	
+	if (PLGraph == NULL) {
+		CreateNewPLGraph();
+	}
+	
+	PLGraph->Draw();
+}
+
+Int_t LYStandard::CreateNewGammaGraph() {
+	
+	Long64_t datasize = gammaData->GetEntries();
+	
+	delete gammaGraph;
+	gammaGraph = new TGraph(datasize);
+	
+	// Step through gammaData and find each set of values to fill into the gamma graph
+	Double_t channel, counts;
+	gammaData->SetBranchAddress("channel", &channel);
+	gammaData->SetBranchAddress("counts", &counts);
+	
+	for (int i = 0; i < datasize; i++) {
+		gammaData->GetEntry(i);
+		gammaGraph->SetPoint(i, channel, counts);
+	}
+	gammaData->ResetBranchAddresses();
+	
+	
+	
+	
+	
+	return 0;
+}
+
+Int_t LYStandard::CreateNewPLGraph() {
+	
+	Long64_t datasize = PLData->GetEntries();
+	
+	delete PLGraph;
+	PLGraph = new TGraph(datasize);
+	
+	// Step through PLData and find each set of values to fill into the gamma graph
+	Double_t wavelength, counts;
+	PLData->SetBranchAddress("wavelength", &wavelength);
+	PLData->SetBranchAddress("counts", &counts);
+	
+	for (int i = 0; i < datasize; i++) {
+		PLData->GetEntry(i);
+		PLGraph->SetPoint(i, wavelength, counts);
+	}
+	PLData->ResetBranchAddresses();
+	
+	
+	
+	
+	
+	return 0;
+}
+
+LYSample::LYSample(const char *name, TNtupleD *gamma_data, TNtupleD *pl_data, LYStandard *standard) :
+	LYStandard(name, gamma_data, pl_data),
 	standard(standard) {
 		
 	}
@@ -46,38 +102,36 @@ LYSample::~LYSample() {
 }
 
 
-LightYieldPlot::LightYieldPlot() :
-	plot(NULL),
+LightYieldPlot::LightYieldPlot(TPad *pad, FormatManager *fm) :
+	gamma_plot(NULL),
+	pl_plot(NULL),
 	gamma_file_read_format("channel:energy:counts"),
 	gamma_file_delim(','),
 	gamma_file_skiplines(7),
 	pl_file_read_format("wavelength:counts"),
 	pl_file_delim('	'),
-	pl_file_skiplines(4) {
+	pl_file_skiplines(4),
+	format_manager(fm),
+	pad(pad) {
 	
-	plot = new TMultiGraph();
-	
-}
-
-LightYieldPlot::~LightYieldPlot() {
-	delete plot;
 	/*
-	for (size_t i = 0; i < standards.size(); i++) {
-		delete standards[i].GammaData;T
-		delete standards[i].GammaGraph;
-		delete standards[i].PLData;
-		delete standards[i].PLGraph;
-	}
-	for (size_t i = 0; i < samples.size(); i++) {
-		delete samples[i].GammaData;
-		delete samples[i].GammaGraph;
-		delete samples[i].PLData;
-		delete samples[i].PLGraph;
-	}
+	gamma_plot = new TMultiGraph();
+	pl_plot = new TMultiGraph();
 	*/
 }
 
-TNtupleD *LightYieldPlot::ReadDataFromGammaFile(const char *path) {
+LightYieldPlot::~LightYieldPlot() {
+	delete gamma_plot;
+	delete pl_plot;
+	for (size_t i = 0; i < standards.size(); i++) {
+		delete standards[i];
+	}
+	for (size_t i = 0; i < samples.size(); i++) {
+		delete samples[i];
+	}
+}
+
+TNtupleD *LightYieldPlot::ReadDataFromGammaFile(const char *name, const char *path) {
 	
 	std::ifstream input(path);
 	if (!input) {
@@ -90,15 +144,18 @@ TNtupleD *LightYieldPlot::ReadDataFromGammaFile(const char *path) {
 		getline(input, line);
 	}
 	
-	char *filename = basename(strdup(path));
-	TNtupleD *data = new TNtupleD(filename, filename, gamma_file_read_format.c_str());
-	free(filename);
+	std::string dataname = std::string(name);
+	dataname.append("_gammafile");
+	
+	TNtupleD *data = new TNtupleD(dataname.c_str(), dataname.c_str(), gamma_file_read_format.c_str());
 	data->ReadStream(input, NULL, gamma_file_delim);
+	
+	std::cout << "Finished Reading File: " << path << std::endl;
 	
 	return data;
 }
 
-TNtupleD *LightYieldPlot::ReadDataFromPLFile(const char *path) {
+TNtupleD *LightYieldPlot::ReadDataFromPLFile(const char *name, const char *path) {
 	
 	std::ifstream input(path);
 	if (!input) {
@@ -111,58 +168,114 @@ TNtupleD *LightYieldPlot::ReadDataFromPLFile(const char *path) {
 		getline(input, line);
 	}
 	
-	char *filename = basename(strdup(path));
-	TNtupleD *data = new TNtupleD(filename, filename, pl_file_read_format.c_str());
-	free(filename);
+	std::string dataname = std::string(name);
+	dataname.append("_plfile");
+	
+	TNtupleD *data = new TNtupleD(dataname.c_str(), dataname.c_str(), pl_file_read_format.c_str());
 	data->ReadStream(input, NULL, pl_file_delim);
+	
+	std::cout << "Finished Reading File: " << path << std::endl;
 	
 	return data;
 }
 
-/*
-struct LYData LightYieldPlot::ReadNewLYData(const char *gamma_path, const char *pl_path) {
+Int_t LightYieldPlot::CreateNewGammaPlot() {
 	
-	struct LYData newdata;
-	newdata.GammaData = ReadDataFromGammaFile(gamma_path);
-	newdata.PLData = ReadDataFromPLFile(pl_path);
+	std::cout << "Creating new gamma plot!" << std::endl;
 	
-	newdata.GammaGraph = NULL;
-	newdata.PLGraph = NULL;
+	delete gamma_plot;
+	gamma_plot = new TMultiGraph("GammaPlot", "GammaPlot");		// These names are temporary
 	
-	return newdata;
-}
-*/
-
-Int_t LightYieldPlot::ReadNewStandard(const char *gamma_path, const char *pl_path) {
-	
-	TNtupleD *gamma_data = ReadDataFromGammaFile(gamma_path);
-	if (gamma_data == NULL) {
-		return -1;
+	for (size_t i = 0; i < standards.size(); i++) {
+		std::cout << "Adding standards[" << i << "] to gamma_plot" << std::endl;
+		
+		if (standards[i]->gammaGraph == NULL) {
+			standards[i]->CreateNewGammaGraph();
+		}
+		
+		gamma_plot->Add(standards[i]->gammaGraph);
 	}
-	
-	TNtupleD *pl_data = ReadDataFromPLFile(pl_path);
-	if (pl_data == NULL) {
-		return -1;
+	for (size_t i = 0; i < samples.size(); i++) {
+		std::cout << "Adding samples[" << i << "] to gamma_plot" << std::endl;
+		
+		if (samples[i]->gammaGraph == NULL) {
+			samples[i]->CreateNewGammaGraph();
+		}
+		
+		gamma_plot->Add(samples[i]->gammaGraph);
 	}
-	
-	standards.push_back(LYStandard(gamma_data, pl_data));
 	
 	return 0;
 }
 
-Int_t LightYieldPlot::ReadNewSample(const char *gamma_path, const char *pl_path, size_t std_index) {
+Int_t LightYieldPlot::ReadNewStandard(const char *name, const char *gamma_path, const char *pl_path) {
 	
-	TNtupleD *gamma_data = ReadDataFromGammaFile(gamma_path);
+	TNtupleD *gamma_data = ReadDataFromGammaFile(name, gamma_path);
 	if (gamma_data == NULL) {
 		return -1;
 	}
 	
-	TNtupleD *pl_data = ReadDataFromPLFile(pl_path);
+	TNtupleD *pl_data = ReadDataFromPLFile(name, pl_path);
 	if (pl_data == NULL) {
 		return -1;
 	}
 	
-	samples.push_back(LYSample(gamma_data, pl_data, &standards[std_index]));
+	standards.push_back(new LYStandard(name, gamma_data, pl_data));
 	
 	return 0;
+}
+
+Int_t LightYieldPlot::ReadNewSample(const char *name, const char *gamma_path, const char *pl_path, size_t std_index) {
+	
+	TNtupleD *gamma_data = ReadDataFromGammaFile(name, gamma_path);
+	if (gamma_data == NULL) {
+		return -1;
+	}
+	
+	TNtupleD *pl_data = ReadDataFromPLFile(name, pl_path);
+	if (pl_data == NULL) {
+		return -1;
+	}
+	
+	samples.push_back(new LYSample(name, gamma_data, pl_data, standards[std_index]));
+	
+	return 0;
+}
+
+void LightYieldPlot::DrawGammaGraphs() {
+	
+	pad->Clear();
+	
+	for (size_t i = 0; i < standards.size(); i++) {
+		standards[i]->DrawGammaGraph();
+	}
+	for (size_t i = 0; i < samples.size(); i++) {
+		samples[i]->DrawGammaGraph();
+	}
+}
+
+void LightYieldPlot::DrawPLGraphs() {
+	
+	pad->Clear();
+	
+	for (size_t i = 0; i < standards.size(); i++) {
+		standards[i]->DrawPLGraph();
+	}
+	for (size_t i = 0; i < samples.size(); i++) {
+		samples[i]->DrawPLGraph();
+	}
+}
+
+void LightYieldPlot::DrawGammaPlot() {
+	
+	std::cout << "Value of gamma_plot is: " << gamma_plot << std::endl;
+	
+	if (gamma_plot == NULL) {
+		CreateNewGammaPlot();
+	}
+	
+	std::cout << "Number of graphs to be drawn: " << gamma_plot->GetListOfGraphs()->GetSize() << std::endl;
+	
+	gamma_plot->Paint();
+	gamma_plot->Draw("AL");
 }
