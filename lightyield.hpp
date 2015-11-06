@@ -26,13 +26,14 @@ protected:
 	TNtupleD *PLData;
 	TGraph *PLGraph;
 	
-public:
-	void DrawGammaGraph();
-	void DrawPLGraph();
+	Double_t norm_coeff;
+	Bool_t is_normalized;
 	
 private:
 	Int_t CreateNewGammaGraph();
 	Int_t CreateNewPLGraph();
+	
+	Int_t NormalizePLGraph();
 	
 };
 
@@ -72,7 +73,26 @@ private:
 	
 	FormatManager *format_manager;
 	TPad *pad;
+	struct histFormat1D gamma_plot_format;
+	struct histFormat1D pl_plot_format;
 	
+	std::string gamma_plot_x_axis_title;
+	std::string gamma_plot_y_axis_title;
+	std::string pl_plot_x_axis_title;
+	std::string pl_plot_y_axis_title;
+	
+	enum active_plot { LYPLOT_NONE, LYPLOT_GAMMA, LYPLOT_PL } active_plot;
+	Bool_t gamma_plot_needs_update;
+	Bool_t pl_plot_needs_update;
+	
+	Double_t gamma_plot_x_min, gamma_plot_x_max, gamma_plot_y_min, gamma_plot_y_max;
+	Double_t pl_plot_x_min, pl_plot_x_max, pl_plot_y_min, pl_plot_y_max;
+	
+public:
+	Double_t GammaPlotXMin() { return gamma_plot_x_min; };
+	void SetGammaPlotXMin(Double_t value);
+	Double_t GammaPlotXMax() { return gamma_plot_x_max; };
+	void SetGammaPlotXMax(Double_t value);
 	
 private:
 	TNtupleD *ReadDataFromGammaFile(const char *name, const char *path);
@@ -81,15 +101,18 @@ private:
 	Int_t CreateNewGammaPlot();
 	Int_t CreateNewPLPlot();
 	
+	void FormatGammaPlot();
+	void FormatPLPlot();
+	
 public:
 	Int_t ReadNewStandard(const char *name, const char *gamma_path, const char *pl_path);
 	Int_t ReadNewSample(const char *name, const char *gamma_path, const char *pl_path, size_t std_index);
 	
-	void DrawGammaGraphs();
-	void DrawPLGraphs();
-	
 	void DrawGammaPlot();
 	void DrawPLPlot();
+	void DrawActive();
+	
+	Int_t NormalizePLPlot();
 	
 	
 	
