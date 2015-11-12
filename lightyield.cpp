@@ -19,10 +19,12 @@ LYStandard::LYStandard(const char *name, TNtupleD *gamma_data, TNtupleD *pl_data
 	PLGraph(NULL),
 	QEData(qe_data),
 	QEDataInterpolated(NULL),
+	compton_edge(NULL),
 	norm_coeff(1.0),
 	is_normalized(kFALSE),
-	PLDetectionEfficiency(NAN),
-	compton_edge_position(NAN) {
+	pl_detection_efficiency(NAN),
+	compton_edge_position(NAN),
+	light_yield(NAN) {
 		
 }
 
@@ -158,7 +160,7 @@ Int_t LYStandard::CalculatePLDetectionEfficiency() {
 	PLData->ResetBranchAddresses();
 	QEDataInterpolated->ResetBranchAddresses();
 	
-	PLDetectionEfficiency = result;
+	pl_detection_efficiency = result;
 	
 	return 0;
 }
@@ -197,6 +199,17 @@ LYSample::LYSample(const char *name, TNtupleD *gamma_data, TNtupleD *pl_data, LY
 
 LYSample::~LYSample() {
 	
+}
+
+Double_t LYSample::LightYield() {
+	
+	if (standard == NULL || isnan(standard->compton_edge_position) || isnan(compton_edge_position) || isnan(pl_detection_efficiency) || isnan(standard->pl_detection_efficiency) || isnan(standard->light_yield)) {
+		return NAN;
+	}
+	
+	Double_t correction_factor = standard->pl_detection_efficiency / pl_detection_efficiency;
+	
+	return compton_edge_position / standard->compton_edge_position * correction_factor * standard->light_yield;
 }
 
 
@@ -850,6 +863,18 @@ void LightYieldPlot::DrawGammaPlot() {
 	
 	active_plot = LYPLOT_GAMMA;
 	gamma_plot->Draw("AL");
+	
+	for (size_t i = 0; i < standards.size(); i++) {
+		if (standards[i]->compton_edge != NULL) {
+			standards[i]->compton_edge->Draw("LSAME");
+		}
+	}
+	for (size_t i = 0; i < samples.size(); i++) {
+		if (samples[i]->compton_edge != NULL) {
+			samples[i]->compton_edge->Draw("LSAME");
+		}
+	}
+	
 	gamma_plot_status = LYPLOT_OK;
 }
 
@@ -914,11 +939,11 @@ Int_t LightYieldPlot::CalculatePLDetectionEfficiencies() {
 	
 	for (size_t i = 0; i < standards.size(); i++) {
 		standards[i]->CalculatePLDetectionEfficiency();
-		std::cout << "PL Detection Efficiency of " << standards[i]->name << " is: " << standards[i]->PLDetectionEfficiency << std::endl;
+		std::cout << "PL Detection Efficiency of " << standards[i]->name << " is: " << standards[i]->pl_detection_efficiency << std::endl;
 	}
 	for (size_t i = 0; i < samples.size(); i++) {
 		samples[i]->CalculatePLDetectionEfficiency();
-		std::cout << "PL Detection Efficiency of " << samples[i]->name << " is: " << samples[i]->PLDetectionEfficiency << std::endl;
+		std::cout << "PL Detection Efficiency of " << samples[i]->name << " is: " << samples[i]->pl_detection_efficiency << std::endl;
 	}
 	
 	return 0;
@@ -950,4 +975,21 @@ Int_t LightYieldPlot::FindSampleComptonEdgePosition(size_t index, Double_t fit_s
 	}
 	
 	return result;
+}
+
+Int_t LightYieldPlot::CalculateSampleLightYields() {
+	
+	for (size_t i = 0; i < samples.size(); i++) {
+		Double_t sample_ly = samples[i]->LightYield();
+		if (isnan(sample_ly) == 0) {
+			
+			std::cout << "Light of Sample \"" << samples[i]->name << "\" is: " << sample_ly << std::endl;
+			
+		} else {
+			std::cerr << "Error while calculating light yield for sample: " << samples[i]->name << std::endl;
+			return -1;
+		}
+	}
+	
+	return 0;
 }

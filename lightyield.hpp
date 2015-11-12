@@ -17,6 +17,7 @@ class LYQEData;
 
 class LYStandard {
 	friend class LightYieldPlot;
+	friend class LYSample;
 	
 public:
 	LYStandard(const char *name, TNtupleD *gamma_data, TNtupleD *pl_data, LYQEData *qe_data);
@@ -34,8 +35,13 @@ protected:
 	
 	Double_t norm_coeff;
 	Bool_t is_normalized;
-	Double_t PLDetectionEfficiency;
+	Double_t pl_detection_efficiency;
 	Double_t compton_edge_position;
+	Double_t light_yield;
+	
+public:
+	virtual Double_t LightYield() { return light_yield; };
+	void SetLightYield(Double_t value) { light_yield = value; };
 	
 private:
 	Int_t CreateNewGammaGraph();
@@ -55,6 +61,9 @@ public:
 	
 private:
 	LYStandard *standard;
+	
+public:
+	virtual Double_t LightYield();
 	
 	
 };
@@ -181,7 +190,8 @@ public:
 	Int_t CalculatePLDetectionEfficiencies();
 	Int_t FindStandardComptonEdgePosition(size_t index, Double_t fit_start, Double_t fit_end, Double_t edge_pos_guess, Double_t edge_width_guess);
 	Int_t FindSampleComptonEdgePosition(size_t index, Double_t fit_start, Double_t fit_end, Double_t edge_pos_guess, Double_t edge_width_guess);
-	
+	void SetStandardLightYield(size_t index, Double_t value) { standards[index]->SetLightYield(value); };
+	Int_t CalculateSampleLightYields();
 	
 };
 
