@@ -193,6 +193,10 @@ public:
 	void SetStandardLightYield(size_t index, Double_t value) { standards[index]->SetLightYield(value); };
 	Int_t CalculateSampleLightYields();
 	
+	static TGraph *CreateTGraphForGamma(const char *name, const char *path, TNtupleD **data_p=NULL);
+	static TGraph *CreateTGraphForPLEmission(const char *name, const char *path, TNtupleD **data_p=NULL);
+	static TGraph *CreateTGraphForPLExcitation(const char *name, const char *path, TNtupleD **data_p=NULL);
+	
 };
 
 

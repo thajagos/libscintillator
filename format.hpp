@@ -3,6 +3,8 @@
 
 #include "TROOT.h"
 #include "TCanvas.h"
+#include "TGraph.h"
+#include "TMultiGraph.h"
 #include "TPad.h"
 
 
@@ -341,6 +343,9 @@ public:
 	//static struct paletteFormat DefaultInsetPaletteFormat();
 	static struct histFormat1D DefaultInsetHistFormat1D();
 	static struct histFormat2D DefaultInsetHistFormat2D();
+	
+	void FormatTGraph(TGraph *graph, const char *x_axis_title, const char *y_axis_title);
+	void FormatTMultiGraph(TMultiGraph *mgraph, const char *x_axis_title, const char *y_axis_title, Bool_t all_line_colors=kFALSE, Bool_t all_line_widths=kTRUE);
 	
 };
 

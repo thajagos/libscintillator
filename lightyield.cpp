@@ -65,7 +65,7 @@ Int_t LYStandard::CreateNewPLGraph() {
 	delete PLGraph;
 	PLGraph = new TGraph(datasize);
 	
-	// Step through PLData and find each set of values to fill into the gamma graph
+	// Step through PLData and find each set of values to fill into the pl graph
 	Double_t wavelength, counts;
 	PLData->SetBranchAddress("wavelength", &wavelength);
 	PLData->SetBranchAddress("counts", &counts);
@@ -170,7 +170,7 @@ Int_t LYStandard::FindComptonEdgePosition(Double_t fit_start, Double_t fit_end, 
 	delete compton_edge;
 	
 	std::string compton_edge_name = name;
-	name.append("_comptonedge");
+	compton_edge_name.append("_comptonedge");
 	
 	compton_edge = new TF1(compton_edge_name.c_str(), "[0] + [1] * ROOT::Math::erfc(1/[2] * (x - [3]))", fit_start, fit_end);
 	compton_edge->SetParNames("Constant1", "Constant2", "Sigma", "Position");
@@ -715,7 +715,7 @@ void LightYieldPlot::FormatGammaPlot() {
 	gamma_plot->GetXaxis()->CenterTitle(gamma_plot_format.xAxisFormat.centerTitle);
 	gamma_plot->GetXaxis()->SetLabelFont(gamma_plot_format.xAxisFormat.labelFont);
 	gamma_plot->GetXaxis()->SetLabelSize(gamma_plot_format.xAxisFormat.labelSize);
-	gamma_plot->GetYaxis()->SetLabelOffset(gamma_plot_format.xAxisFormat.labelOffset);
+	gamma_plot->GetXaxis()->SetLabelOffset(gamma_plot_format.xAxisFormat.labelOffset);
 	gamma_plot->GetXaxis()->SetTitleFont(gamma_plot_format.xAxisFormat.titleFont);
 	gamma_plot->GetXaxis()->SetTitleSize(gamma_plot_format.xAxisFormat.titleSize);
 	gamma_plot->GetXaxis()->SetTitleOffset(gamma_plot_format.xAxisFormat.titleOffset);
@@ -754,7 +754,7 @@ void LightYieldPlot::FormatPLPlot() {
 	pl_plot->GetXaxis()->CenterTitle(pl_plot_format.xAxisFormat.centerTitle);
 	pl_plot->GetXaxis()->SetLabelFont(pl_plot_format.xAxisFormat.labelFont);
 	pl_plot->GetXaxis()->SetLabelSize(pl_plot_format.xAxisFormat.labelSize);
-	pl_plot->GetYaxis()->SetLabelOffset(pl_plot_format.xAxisFormat.labelOffset);
+	pl_plot->GetXaxis()->SetLabelOffset(pl_plot_format.xAxisFormat.labelOffset);
 	pl_plot->GetXaxis()->SetTitleFont(pl_plot_format.xAxisFormat.titleFont);
 	pl_plot->GetXaxis()->SetTitleSize(pl_plot_format.xAxisFormat.titleSize);
 	pl_plot->GetXaxis()->SetTitleOffset(pl_plot_format.xAxisFormat.titleOffset);
@@ -789,7 +789,7 @@ void LightYieldPlot::FormatQEPlot() {
 	qe_plot->GetXaxis()->CenterTitle(qe_plot_format.xAxisFormat.centerTitle);
 	qe_plot->GetXaxis()->SetLabelFont(qe_plot_format.xAxisFormat.labelFont);
 	qe_plot->GetXaxis()->SetLabelSize(qe_plot_format.xAxisFormat.labelSize);
-	qe_plot->GetYaxis()->SetLabelOffset(qe_plot_format.xAxisFormat.labelOffset);
+	qe_plot->GetXaxis()->SetLabelOffset(qe_plot_format.xAxisFormat.labelOffset);
 	qe_plot->GetXaxis()->SetTitleFont(qe_plot_format.xAxisFormat.titleFont);
 	qe_plot->GetXaxis()->SetTitleSize(qe_plot_format.xAxisFormat.titleSize);
 	qe_plot->GetXaxis()->SetTitleOffset(qe_plot_format.xAxisFormat.titleOffset);
@@ -983,7 +983,7 @@ Int_t LightYieldPlot::CalculateSampleLightYields() {
 		Double_t sample_ly = samples[i]->LightYield();
 		if (isnan(sample_ly) == 0) {
 			
-			std::cout << "Light of Sample \"" << samples[i]->name << "\" is: " << sample_ly << std::endl;
+			std::cout << "Light Yield of Sample \"" << samples[i]->name << "\" is: " << sample_ly << " Ph/MeV" << std::endl;
 			
 		} else {
 			std::cerr << "Error while calculating light yield for sample: " << samples[i]->name << std::endl;
@@ -992,4 +992,130 @@ Int_t LightYieldPlot::CalculateSampleLightYields() {
 	}
 	
 	return 0;
+}
+
+TGraph *LightYieldPlot::CreateTGraphForGamma(const char *name, const char *path, TNtupleD **data_p) {
+	
+	std::ifstream input(path);
+	if (!input) {
+		std::cerr << "Error: could not open file for path: " << path << std::endl;
+		return NULL;
+	}
+	
+	for (size_t i = 0; i < 7; i++) {
+		std::string line;
+		getline(input, line);
+	}
+	
+	TNtupleD *data = new TNtupleD(name, name, "channel:energy:counts");
+	data->ReadStream(input, NULL, ',');
+	
+	std::cout << "Finished Reading File: " << path << std::endl;
+	
+	Long64_t datasize = data->GetEntries();
+	
+	TGraph *graph = new TGraph(datasize);
+	
+	// Step through data and find each set of values to fill into the graph
+	Double_t channel, counts;
+	data->SetBranchAddress("channel", &channel);
+	data->SetBranchAddress("counts", &counts);
+	
+	for (int i = 0; i < datasize; i++) {
+		data->GetEntry(i);
+		graph->SetPoint(i, channel, counts);
+	}
+	data->ResetBranchAddresses();
+	
+	if (data_p != NULL) {
+		*data_p = data;
+	} else {
+		delete data;
+	}
+	
+	return graph;
+}
+
+TGraph *LightYieldPlot::CreateTGraphForPLEmission(const char *name, const char *path, TNtupleD **data_p) {
+	
+	std::ifstream input(path);
+	if (!input) {
+		std::cerr << "Error: could not open file for path: " << path << std::endl;
+		return NULL;
+	}
+	
+	for (size_t i = 0; i < 4; i++) {
+		std::string line;
+		getline(input, line);
+	}
+	
+	TNtupleD *data = new TNtupleD(name, name, "wavelength:counts");
+	data->ReadStream(input, NULL, '	');
+	
+	std::cout << "Finished Reading File: " << path << std::endl;
+	
+	Long64_t datasize = data->GetEntries();
+	
+	TGraph *graph = new TGraph(datasize);
+	
+	// Step through data and find each set of values to fill into the graph
+	Double_t wavelength, counts;
+	data->SetBranchAddress("wavelength", &wavelength);
+	data->SetBranchAddress("counts", &counts);
+	
+	for (int i = 0; i < datasize; i++) {
+		data->GetEntry(i);
+		graph->SetPoint(i, wavelength, counts);
+	}
+	data->ResetBranchAddresses();
+	
+	if (data_p != NULL) {
+		*data_p = data;
+	} else {
+		delete data;
+	}
+	
+	return graph;
+}
+
+TGraph *LightYieldPlot::CreateTGraphForPLExcitation(const char *name, const char *path, TNtupleD **data_p) {
+	
+	std::ifstream input(path);
+	if (!input) {
+		std::cerr << "Error: could not open file for path: " << path << std::endl;
+		return NULL;
+	}
+	
+	for (size_t i = 0; i < 4; i++) {
+		std::string line;
+		getline(input, line);
+	}
+	
+	TNtupleD *data = new TNtupleD(name, name, "uncorr_wav:uncorr:ref_wav:ref:corr_wav:corr");
+	data->ReadStream(input, NULL, '	');
+	
+	std::cout << "Finished Reading File: " << path << std::endl;
+	
+	Long64_t datasize = data->GetEntries();
+	
+	TGraph *graph = new TGraph(datasize);
+	
+	// Step through data and find each set of values to fill into the graph
+	Double_t wavelength, counts;
+	data->SetBranchAddress("corr_wav", &wavelength);
+	data->SetBranchAddress("corr", &counts);
+	
+	for (int i = 0; i < datasize; i++) {
+		data->GetEntry(i);
+		graph->SetPoint(i, wavelength, counts);
+	}
+	data->ResetBranchAddresses();
+	
+	if (data_p != NULL) {
+		*data_p = data;
+	} else {
+		delete data;
+	}
+	
+	return graph;
 }

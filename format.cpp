@@ -1,5 +1,7 @@
 #include "format.hpp"
 
+#include "TAxis.h"
+
 #define DEFAULT_PLOT_WIDTH					4.0
 #define DEFAULT_PLOT_HEIGHT					3.0
 #define DEFAULT_UNIT						25.4
@@ -524,4 +526,77 @@ struct histFormat2D FormatManager::DefaultInsetHistFormat2D() {
 		DEFAULT_INSET_PALETTE_WIDTH * DEFAULT_DPI / 72,		// paletteWidth
 		DefaultInsetPaletteAxisFormat()						// paletteAxisFormat
 	};
+}
+
+void FormatManager::FormatTGraph(TGraph *graph, const char *x_axis_title, const char *y_axis_title) {
+	
+	graph->SetLineWidth(line_width);
+	graph->SetLineColor(default_line_color);
+	
+	// Format the X Axis
+	graph->GetXaxis()->SetTitle(x_axis_title);
+	graph->GetXaxis()->SetDecimals(x_axis_decimals);
+	graph->GetXaxis()->CenterTitle(x_axis_center_title);
+	graph->GetXaxis()->SetLabelFont(font_style);
+	graph->GetXaxis()->SetLabelSize(NumberSize());
+	graph->GetXaxis()->SetLabelOffset(x_axis_label_offset);
+	graph->GetXaxis()->SetTitleFont(font_style);
+	graph->GetXaxis()->SetTitleSize(TextSize());
+	graph->GetXaxis()->SetTitleOffset(x_axis_title_offset);
+	graph->GetXaxis()->SetNdivisions(x_axis_primary_div + 100*x_axis_secondary_div + 10000*x_axis_tertiary_div,kTRUE);
+	
+	// Format the Y Axis
+	graph->GetYaxis()->SetTitle(y_axis_title);
+	graph->GetYaxis()->SetDecimals(y_axis_decimals);
+	graph->GetYaxis()->CenterTitle(y_axis_center_title);
+	graph->GetYaxis()->SetLabelFont(font_style);
+	graph->GetYaxis()->SetLabelSize(NumberSize());
+	graph->GetYaxis()->SetLabelOffset(y_axis_label_offset);
+	graph->GetYaxis()->SetTitleFont(font_style);
+	graph->GetYaxis()->SetTitleSize(TextSize());
+	graph->GetYaxis()->SetTitleOffset(y_axis_title_offset);
+	graph->GetYaxis()->SetNdivisions(y_axis_primary_div + 100*y_axis_secondary_div + 10000*y_axis_tertiary_div,kTRUE);
+	
+}
+
+void FormatManager::FormatTMultiGraph(TMultiGraph *mgraph, const char *x_axis_title, const char *y_axis_title, Bool_t all_line_colors, Bool_t all_line_widths) {
+	
+	// Format each TGraph stored in graph
+	TIter next(mgraph->GetListOfGraphs());
+	TGraph *graph;
+	while ((graph = (TGraph *) next())) {
+		if (all_line_colors == kTRUE) {
+			graph->SetLineColor(default_line_color);
+		}
+		if (all_line_widths == kTRUE) {
+			graph->SetLineWidth(line_width);
+		}
+	}
+	
+	mgraph->Paint("AL");
+	
+	// Format the X Axis
+	mgraph->GetXaxis()->SetTitle(x_axis_title);
+	mgraph->GetXaxis()->SetDecimals(x_axis_decimals);
+	mgraph->GetXaxis()->CenterTitle(x_axis_center_title);
+	mgraph->GetXaxis()->SetLabelFont(font_style);
+	mgraph->GetXaxis()->SetLabelSize(NumberSize());
+	mgraph->GetXaxis()->SetLabelOffset(x_axis_label_offset);
+	mgraph->GetXaxis()->SetTitleFont(font_style);
+	mgraph->GetXaxis()->SetTitleSize(TextSize());
+	mgraph->GetXaxis()->SetTitleOffset(x_axis_title_offset);
+	mgraph->GetXaxis()->SetNdivisions(x_axis_primary_div + 100*x_axis_secondary_div + 10000*x_axis_tertiary_div,kTRUE);
+	
+	// Format the Y Axis
+	mgraph->GetYaxis()->SetTitle(y_axis_title);
+	mgraph->GetYaxis()->SetDecimals(y_axis_decimals);
+	mgraph->GetYaxis()->CenterTitle(y_axis_center_title);
+	mgraph->GetYaxis()->SetLabelFont(font_style);
+	mgraph->GetYaxis()->SetLabelSize(NumberSize());
+	mgraph->GetYaxis()->SetLabelOffset(y_axis_label_offset);
+	mgraph->GetYaxis()->SetTitleFont(font_style);
+	mgraph->GetYaxis()->SetTitleSize(TextSize());
+	mgraph->GetYaxis()->SetTitleOffset(y_axis_title_offset);
+	mgraph->GetYaxis()->SetNdivisions(y_axis_primary_div + 100*y_axis_secondary_div + 10000*y_axis_tertiary_div,kTRUE);
+	
 }
