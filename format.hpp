@@ -166,6 +166,9 @@ public:
 	void SetInsetDefaultLineColor(Color_t color) { inset_default_line_color = color; };
 	Color_t InsetDefaultLineColor () { return inset_default_line_color; };
 	
+	void SetFontStyle(Style_t style) { font_style = style; };
+	Style_t FontStyle() { return font_style; };
+	
 	Double_t DPI() { return dpi;}
 	void SetDPI(Double_t value) { dpi = value; };
 	Float_t Em() { return dpi / 72; };
@@ -176,9 +179,9 @@ public:
 	void SetScaleSize(Float_t pt_size) { scale_size = pt_size; };
 	Float_t ScaleSize() { return scale_size * dpi / 72; };
 	void SetInsetTextSize(Float_t pt_size) { inset_text_size = pt_size; };
-	Float_t InsetTextSize() { return inset_text_size; };
+	Float_t InsetTextSize() { return inset_text_size * dpi / 72; };
 	void SetInsetNumberSize(Float_t pt_size) { inset_number_size = pt_size; };
-	Float_t InsetNumberSize() { return inset_number_size; };
+	Float_t InsetNumberSize() { return inset_number_size * dpi / 72; };
 	
 	void SetTopMargin(Float_t margin) { top_margin = margin; };
 	Float_t TopMargin() { return top_margin; };
