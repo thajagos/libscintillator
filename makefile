@@ -1,4 +1,4 @@
-OBJECTS= format.o units.o
+OBJECTS= units.o format.o psdplot.o lightyield.o spectra.o
 CXXFLAGS = -g -Wall -O0 -std=c++11 -shared -fPIC `root-config --cflags`
 LDLIBS=`root-config --glibs`
 CXX=g++
@@ -8,24 +8,16 @@ INSTALL_NAME=root
 INCLUDE_DIR=$(INSTALL_LOC)/include
 LIBRARY_DIR=$(INSTALL_LOC)/lib
 
+LIBRARY_NAME=libscintillator
+FORMAT_NAME=format
 PSDPLOT_NAME=psdplot
 LIGHTYIELD_NAME=lightyield
 SPECTRA_NAME=spectra
 
-all: $(PSDPLOT_NAME) $(LIGHTYIELD_NAME) $(SPECTRA_NAME)
 
-
-$(PSDPLOT_NAME): $(OBJECTS)
-	$(CXX) $(CXXFLAGS) $(LDLIBS) $(PSDPLOT_NAME).cpp -o $(PSDPLOT_NAME).so $(OBJECTS)
-	rootcling -f $(PSDPLOT_NAME).d -rml $(PSDPLOT_NAME).so -rmf $(PSDPLOT_NAME).rootmap $(PSDPLOT_NAME).hpp linkdef.h
-	
-$(SPECTRA_NAME): $(OBJECTS)
-	$(CXX) $(CXXFLAGS) $(LDLIBS) $(SPECTRA_NAME).cpp -o $(SPECTRA_NAME).so $(OBJECTS)
-	rootcling -f $(SPECTRA_NAME).d -rml $(SPECTRA_NAME).so -rmf $(SPECTRA_NAME).rootmap $(SPECTRA_NAME).hpp linkdef.h
-
-$(LIGHTYIELD_NAME): $(OBJECTS)
-	$(CXX) $(CXXFLAGS) $(LDLIBS) $(LIGHTYIELD_NAME).cpp -o $(LIGHTYIELD_NAME).so $(OBJECTS)
-	rootcling -f $(LIGHTYIELD_NAME).d -rml $(LIGHTYIELD_NAME).so -rmf $(LIGHTYIELD_NAME).rootmap $(LIGHTYIELD_NAME).hpp linkdef.h
+$(LIBRARY_NAME): $(OBJECTS)
+	$(CXX) $(CXXFLAGS) $(LDLIBS) -o $(LIBRARY_NAME).so $(OBJECTS)
+	rootcling -f $(LIBRARY_NAME).d -rml $(LIBRARY_NAME).so -rmf $(LIBRARY_NAME).rootmap $(LIBRARY_NAME).hpp linkdef.h
 	
 install:
 	mkdir -p $(INCLUDE_DIR)/$(INSTALL_NAME)
