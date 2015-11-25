@@ -6,5 +6,6 @@
 
 #pragma link C++ defined_in "lightyield.hpp";
 #pragma link C++ defined_in "psdplot.hpp";
+#pragma link C++ defined_in "spectra.hpp";
 
 #endif
