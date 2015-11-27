@@ -13,6 +13,10 @@ class SpectraPlot {
 public:
 	SpectraPlot();
 	
+	static TNtupleD *CreateTNtupleDForPLEmission(const char *name, const char *path);
+	static TNtupleD *CreateTNtupleDForPLExcitation(const char *name, const char *path);
+	static TNtupleD *CreateTNtupleDForUVAbsorbance(const char *name, const char *path);
+	
 	static TGraph *CreateTGraphForPLEmission(const char *name, const char *path, TNtupleD **data_p=NULL);
 	static TGraph *CreateTGraphForPLExcitation(const char *name, const char *path, TNtupleD **data_p=NULL);
 	static TGraph *CreateTGraphForUVAbsorbance(const char *name, const char *path, TNtupleD **data_p=NULL);

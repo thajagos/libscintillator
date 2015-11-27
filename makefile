@@ -8,7 +8,7 @@ INSTALL_NAME=root
 INCLUDE_DIR=$(INSTALL_LOC)/include
 LIBRARY_DIR=$(INSTALL_LOC)/lib
 
-LIBRARY_NAME=libscintillator
+LIBRARY_NAME=scintillator
 FORMAT_NAME=format
 PSDPLOT_NAME=psdplot
 LIGHTYIELD_NAME=lightyield
@@ -16,8 +16,8 @@ SPECTRA_NAME=spectra
 
 
 $(LIBRARY_NAME): $(OBJECTS)
-	$(CXX) $(CXXFLAGS) $(LDLIBS) -o $(LIBRARY_NAME).so $(OBJECTS)
-	rootcling -f $(LIBRARY_NAME).d -rml $(LIBRARY_NAME).so -rmf $(LIBRARY_NAME).rootmap $(LIBRARY_NAME).hpp linkdef.h
+	$(CXX) $(CXXFLAGS) $(LDLIBS) -o lib$(LIBRARY_NAME).so $(OBJECTS)
+	rootcling -f lib$(LIBRARY_NAME).d -rml lib$(LIBRARY_NAME).so -rmf lib$(LIBRARY_NAME).rootmap $(LIBRARY_NAME).hpp linkdef.h
 	
 install:
 	mkdir -p $(INCLUDE_DIR)/$(INSTALL_NAME)

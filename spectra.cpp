@@ -10,7 +10,7 @@ SpectraPlot::SpectraPlot() {
 	
 }
 
-TGraph *SpectraPlot::CreateTGraphForPLEmission(const char *name, const char *path, TNtupleD **data_p) {
+TNtupleD *SpectraPlot::CreateTNtupleDForPLEmission(const char *name, const char *path) {
 	
 	std::ifstream input(path);
 	if (!input) {
@@ -27,6 +27,55 @@ TGraph *SpectraPlot::CreateTGraphForPLEmission(const char *name, const char *pat
 	data->ReadStream(input, NULL, '	');
 	
 	std::cout << "Finished Reading File: " << path << std::endl;
+	
+	return data;
+}
+
+TNtupleD *CreateTNtupleDForPLExcitation(const char *name, const char *path) {
+	
+	std::ifstream input(path);
+	if (!input) {
+		std::cerr << "Error: could not open file for path: " << path << std::endl;
+		return NULL;
+	}
+	
+	for (size_t i = 0; i < 4; i++) {
+		std::string line;
+		getline(input, line);
+	}
+	
+	TNtupleD *data = new TNtupleD(name, name, "uncorr_wav:uncorr:ref_wav:ref:corr_wav:corr");
+	data->ReadStream(input, NULL, '	');
+	
+	std::cout << "Finished Reading File: " << path << std::endl;
+	
+	return data;
+}
+
+TNtupleD *CreateTNtupleDForUVAbsorbance(const char *name, const char *path) {
+	
+	std::ifstream input(path);
+	if (!input) {
+		std::cerr << "Error: could not open file for path: " << path << std::endl;
+		return NULL;
+	}
+	
+	for (size_t i = 0; i < 2; i++) {
+		std::string line;
+		getline(input, line);
+	}
+	
+	TNtupleD *data = new TNtupleD(name, name, "wavelength:absorbance");
+	data->ReadStream(input, NULL, ',');
+	
+	std::cout << "Finished Reading File: " << path << std::endl;
+	
+	return data;
+}
+
+TGraph *SpectraPlot::CreateTGraphForPLEmission(const char *name, const char *path, TNtupleD **data_p) {
+	
+	TNtupleD *data = CreateTNtupleDForPLEmission(name, path);
 	
 	Long64_t datasize = data->GetEntries();
 	
@@ -54,21 +103,7 @@ TGraph *SpectraPlot::CreateTGraphForPLEmission(const char *name, const char *pat
 
 TGraph *SpectraPlot::CreateTGraphForPLExcitation(const char *name, const char *path, TNtupleD **data_p) {
 	
-	std::ifstream input(path);
-	if (!input) {
-		std::cerr << "Error: could not open file for path: " << path << std::endl;
-		return NULL;
-	}
-	
-	for (size_t i = 0; i < 4; i++) {
-		std::string line;
-		getline(input, line);
-	}
-	
-	TNtupleD *data = new TNtupleD(name, name, "uncorr_wav:uncorr:ref_wav:ref:corr_wav:corr");
-	data->ReadStream(input, NULL, '	');
-	
-	std::cout << "Finished Reading File: " << path << std::endl;
+	TNtupleD *data = CreateTNtupleDForPLExcitation(name, path);
 	
 	Long64_t datasize = data->GetEntries();
 	
@@ -96,21 +131,7 @@ TGraph *SpectraPlot::CreateTGraphForPLExcitation(const char *name, const char *p
 
 TGraph *SpectraPlot::CreateTGraphForUVAbsorbance(const char *name, const char *path, TNtupleD **data_p) {
 	
-	std::ifstream input(path);
-	if (!input) {
-		std::cerr << "Error: could not open file for path: " << path << std::endl;
-		return NULL;
-	}
-	
-	for (size_t i = 0; i < 2; i++) {
-		std::string line;
-		getline(input, line);
-	}
-	
-	TNtupleD *data = new TNtupleD(name, name, "wavelength:absorbance");
-	data->ReadStream(input, NULL, ',');
-	
-	std::cout << "Finished Reading File: " << path << std::endl;
+	TNtupleD *data = CreateTNtupleDForUVAbsorbance(name, path);
 	
 	Long64_t datasize = data->GetEntries();
 	
