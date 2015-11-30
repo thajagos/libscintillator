@@ -2,8 +2,12 @@
 #define format_hpp
 
 #include "TROOT.h"
+#include "TAxis.h"
 #include "TCanvas.h"
+#include "TGaxis.h"
 #include "TGraph.h"
+#include "TH1D.h"
+#include "TH2D.h"
 #include "TMultiGraph.h"
 #include "TPad.h"
 
@@ -257,6 +261,9 @@ public:
 	void SetYAxisTertiaryDiv(Int_t div) { y_axis_tertiary_div = div; };
 	Int_t YAxisTertiaryDiv() { return y_axis_tertiary_div; };
 	
+	Int_t XAxisNDiv() { return x_axis_primary_div + 100*x_axis_secondary_div + 10000*x_axis_tertiary_div; };
+	Int_t YAxisNDiv() { return y_axis_primary_div + 100*y_axis_secondary_div + 10000*y_axis_tertiary_div; };
+	
 	void SetInsetXAxisPrimaryDiv(Int_t div) { inset_x_axis_primary_div = div; };
 	Int_t InsetXAxisPrimaryDiv() { return inset_x_axis_primary_div; };
 	void SetInsetXAxisSecondaryDiv(Int_t div) { inset_x_axis_secondary_div = div; };
@@ -269,6 +276,9 @@ public:
 	Int_t InsetYAxisSecondaryDiv() { return inset_y_axis_secondary_div; };
 	void SetInsetYAxisTertiaryDiv(Int_t div) { inset_y_axis_tertiary_div = div; };
 	Int_t InsetYAxisTertiaryDiv() { return inset_y_axis_tertiary_div; };
+	
+	Int_t InsetXAxisNDiv() { return inset_x_axis_primary_div + 100*inset_x_axis_secondary_div + 10000*inset_x_axis_tertiary_div; };
+	Int_t InsetYAxisNDiv() { return inset_y_axis_primary_div + 100*inset_y_axis_secondary_div + 10000*inset_y_axis_tertiary_div; };
 	
 	void SetPaletteAxisDecimals(Bool_t value) { palette_axis_decimals = value; };
 	Bool_t PaletteAxisDecimals() { return palette_axis_decimals; };
@@ -347,8 +357,13 @@ public:
 	static struct histFormat1D DefaultInsetHistFormat1D();
 	static struct histFormat2D DefaultInsetHistFormat2D();
 	
+	void FormatTH1D(TH1D *hist, const char *x_axis_title=NULL, const char *y_axis_title=NULL);
+	void FormatTH2D(TH2D *hist, const char *x_axis_title, const char *y_axis_title);
 	void FormatTGraph(TGraph *graph, const char *x_axis_title, const char *y_axis_title);
 	void FormatTMultiGraph(TMultiGraph *mgraph, const char *x_axis_title, const char *y_axis_title, Bool_t all_line_colors=kFALSE, Bool_t all_line_widths=kTRUE);
+	
+	static void FormatTAxis(TAxis *axis, const char *title, axisFormat format);
+	static void FormatTGaxis(TGaxis *axis, const char *title, axisFormat format);
 	
 };
 

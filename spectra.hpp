@@ -21,8 +21,11 @@ public:
 	static TGraph *CreateTGraphForPLExcitation(const char *name, const char *path, TNtupleD **data_p=NULL);
 	static TGraph *CreateTGraphForUVAbsorbance(const char *name, const char *path, TNtupleD **data_p=NULL);
 	
+	static TGraph *CreateTGraphForData(TNtupleD *data, const char *x_col_name, const char *y_col_name, TGraph *old_graph=NULL);
 	static TGraph *CreateScaledTGraphForData(TNtupleD *data, const char *x_col_name, const char *y_col_name, Double_t min, Double_t max, TGraph *old_graph=NULL);
 	static TGraph *CreateScaledTGraphForData(TNtupleD *data, const char *x_col_name, const char *y_col_name, Double_t xmin, Double_t xmax, Double_t ymin, Double_t ymax, TGraph *old_graph=NULL);
+	
+	static TGraph *CreateTGraphMultiplyData(TNtupleD *data, const char *x_col_name, const char *y_col_name, Double_t value, TGraph *old_graph=NULL);
 	
 	
 	

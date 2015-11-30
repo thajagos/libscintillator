@@ -1,6 +1,5 @@
 #include "format.hpp"
 
-#include "TAxis.h"
 
 #define DEFAULT_PLOT_WIDTH					4.0
 #define DEFAULT_PLOT_HEIGHT					3.0
@@ -528,6 +527,78 @@ struct histFormat2D FormatManager::DefaultInsetHistFormat2D() {
 	};
 }
 
+void FormatManager::FormatTH1D(TH1D *hist, const char *x_axis_title, const char *y_axis_title) {
+	
+	hist->SetStats(display_stats);
+	hist->SetLineWidth(line_width);
+	hist->SetLineColor(default_line_color);
+	
+	// Format the X Axis
+	if (x_axis_title != NULL) {
+		hist->GetXaxis()->SetTitle(x_axis_title);
+	}
+	hist->GetXaxis()->SetDecimals(x_axis_decimals);
+	hist->GetXaxis()->CenterTitle(x_axis_center_title);
+	hist->GetXaxis()->SetLabelFont(font_style);
+	hist->GetXaxis()->SetLabelSize(NumberSize());
+	hist->GetXaxis()->SetLabelOffset(x_axis_label_offset);
+	hist->GetXaxis()->SetTitleFont(font_style);
+	hist->GetXaxis()->SetTitleSize(TextSize());
+	hist->GetXaxis()->SetTitleOffset(x_axis_title_offset);
+	hist->GetXaxis()->SetNdivisions(x_axis_primary_div + 100*x_axis_secondary_div + 10000*x_axis_tertiary_div,kTRUE);
+	
+	// Format the Y Axis
+	if (y_axis_title != NULL) {
+		hist->GetYaxis()->SetTitle(y_axis_title);
+	}
+	hist->GetYaxis()->SetDecimals(y_axis_decimals);
+	hist->GetYaxis()->CenterTitle(y_axis_center_title);
+	hist->GetYaxis()->SetLabelFont(font_style);
+	hist->GetYaxis()->SetLabelSize(NumberSize());
+	hist->GetYaxis()->SetLabelOffset(y_axis_label_offset);
+	hist->GetYaxis()->SetTitleFont(font_style);
+	hist->GetYaxis()->SetTitleSize(TextSize());
+	hist->GetYaxis()->SetTitleOffset(y_axis_title_offset);
+	hist->GetYaxis()->SetNdivisions(y_axis_primary_div + 100*y_axis_secondary_div + 10000*y_axis_tertiary_div,kTRUE);
+	
+}
+
+void FormatManager::FormatTH2D(TH2D *hist, const char *x_axis_title, const char *y_axis_title) {
+	
+	hist->SetStats(display_stats);
+	hist->SetLineWidth(line_width);
+	hist->SetLineColor(default_line_color);
+	
+	// Format the X Axis
+	if (x_axis_title != NULL) {
+		hist->GetXaxis()->SetTitle(x_axis_title);
+	}
+	hist->GetXaxis()->SetDecimals(x_axis_decimals);
+	hist->GetXaxis()->CenterTitle(x_axis_center_title);
+	hist->GetXaxis()->SetLabelFont(font_style);
+	hist->GetXaxis()->SetLabelSize(NumberSize());
+	hist->GetXaxis()->SetLabelOffset(x_axis_label_offset);
+	hist->GetXaxis()->SetTitleFont(font_style);
+	hist->GetXaxis()->SetTitleSize(TextSize());
+	hist->GetXaxis()->SetTitleOffset(x_axis_title_offset);
+	hist->GetXaxis()->SetNdivisions(x_axis_primary_div + 100*x_axis_secondary_div + 10000*x_axis_tertiary_div,kTRUE);
+	
+	// Format the Y Axis
+	if (y_axis_title != NULL) {
+		hist->GetYaxis()->SetTitle(y_axis_title);
+	}
+	hist->GetYaxis()->SetDecimals(y_axis_decimals);
+	hist->GetYaxis()->CenterTitle(y_axis_center_title);
+	hist->GetYaxis()->SetLabelFont(font_style);
+	hist->GetYaxis()->SetLabelSize(NumberSize());
+	hist->GetYaxis()->SetLabelOffset(y_axis_label_offset);
+	hist->GetYaxis()->SetTitleFont(font_style);
+	hist->GetYaxis()->SetTitleSize(TextSize());
+	hist->GetYaxis()->SetTitleOffset(y_axis_title_offset);
+	hist->GetYaxis()->SetNdivisions(y_axis_primary_div + 100*y_axis_secondary_div + 10000*y_axis_tertiary_div,kTRUE);
+	
+}
+
 void FormatManager::FormatTGraph(TGraph *graph, const char *x_axis_title, const char *y_axis_title) {
 	
 	graph->SetLineWidth(line_width);
@@ -598,5 +669,35 @@ void FormatManager::FormatTMultiGraph(TMultiGraph *mgraph, const char *x_axis_ti
 	mgraph->GetYaxis()->SetTitleSize(TextSize());
 	mgraph->GetYaxis()->SetTitleOffset(y_axis_title_offset);
 	mgraph->GetYaxis()->SetNdivisions(y_axis_primary_div + 100*y_axis_secondary_div + 10000*y_axis_tertiary_div,kTRUE);
+	
+}
+
+void FormatManager::FormatTAxis(TAxis *axis, const char *title, axisFormat format) {
+	
+	axis->SetTitle(title);
+	axis->SetDecimals(format.setDecimals);
+	axis->CenterTitle(format.centerTitle);
+	axis->SetLabelFont(format.labelFont);
+	axis->SetLabelSize(format.labelSize);
+	axis->SetLabelOffset(format.labelOffset);
+	axis->SetTitleFont(format.titleFont);
+	axis->SetTitleSize(format.titleSize);
+	axis->SetTitleOffset(format.titleOffset);
+	axis->SetNdivisions(format.primaryDiv + 100*format.secondaryDiv + 10000*format.tertiaryDiv, kTRUE);
+	
+}
+
+void FormatManager::FormatTGaxis(TGaxis *axis, const char *title, axisFormat format) {
+	
+	axis->SetTitle(title);
+	axis->SetDecimals(format.setDecimals);
+	axis->CenterTitle(format.centerTitle);
+	axis->SetLabelFont(format.labelFont);
+	axis->SetLabelSize(format.labelSize);
+	axis->SetLabelOffset(format.labelOffset);
+	axis->SetTitleFont(format.titleFont);
+	axis->SetTitleSize(format.titleSize);
+	axis->SetTitleOffset(format.titleOffset);
+	axis->SetNdivisions(format.primaryDiv + 100*format.secondaryDiv + 10000*format.tertiaryDiv);
 	
 }

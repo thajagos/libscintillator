@@ -5,72 +5,23 @@
 #include <sstream>
 #include <string>
 
+#include "files.hpp"
+
 
 SpectraPlot::SpectraPlot() {
 	
 }
 
 TNtupleD *SpectraPlot::CreateTNtupleDForPLEmission(const char *name, const char *path) {
-	
-	std::ifstream input(path);
-	if (!input) {
-		std::cerr << "Error: could not open file for path: " << path << std::endl;
-		return NULL;
-	}
-	
-	for (size_t i = 0; i < 4; i++) {
-		std::string line;
-		getline(input, line);
-	}
-	
-	TNtupleD *data = new TNtupleD(name, name, "wavelength:counts");
-	data->ReadStream(input, NULL, '	');
-	
-	std::cout << "Finished Reading File: " << path << std::endl;
-	
-	return data;
+	return FILES::CreateTNtupleDFromFile(name, path, 4, "wavelength:counts", '	');
 }
 
 TNtupleD *CreateTNtupleDForPLExcitation(const char *name, const char *path) {
-	
-	std::ifstream input(path);
-	if (!input) {
-		std::cerr << "Error: could not open file for path: " << path << std::endl;
-		return NULL;
-	}
-	
-	for (size_t i = 0; i < 4; i++) {
-		std::string line;
-		getline(input, line);
-	}
-	
-	TNtupleD *data = new TNtupleD(name, name, "uncorr_wav:uncorr:ref_wav:ref:corr_wav:corr");
-	data->ReadStream(input, NULL, '	');
-	
-	std::cout << "Finished Reading File: " << path << std::endl;
-	
-	return data;
+	return FILES::CreateTNtupleDFromFile(name, path, 4, "uncorr_wav:uncorr:ref_wav:ref:corr_wav:corr", '	');
 }
 
 TNtupleD *CreateTNtupleDForUVAbsorbance(const char *name, const char *path) {
-	
-	std::ifstream input(path);
-	if (!input) {
-		std::cerr << "Error: could not open file for path: " << path << std::endl;
-		return NULL;
-	}
-	
-	for (size_t i = 0; i < 2; i++) {
-		std::string line;
-		getline(input, line);
-	}
-	
-	TNtupleD *data = new TNtupleD(name, name, "wavelength:absorbance");
-	data->ReadStream(input, NULL, ',');
-	
-	std::cout << "Finished Reading File: " << path << std::endl;
-	
-	return data;
+	return FILES::CreateTNtupleDFromFile(name, path, 2, "wavelength:absorbance", ',');
 }
 
 TGraph *SpectraPlot::CreateTGraphForPLEmission(const char *name, const char *path, TNtupleD **data_p) {
@@ -153,6 +104,35 @@ TGraph *SpectraPlot::CreateTGraphForUVAbsorbance(const char *name, const char *p
 	} else {
 		delete data;
 	}
+	
+	return graph;
+}
+
+TGraph *SpectraPlot::CreateTGraphForData(TNtupleD *data, const char *x_col_name, const char *y_col_name, TGraph *old_graph) {
+	
+	Long64_t datasize = data->GetEntries();
+	
+	std::string name;
+	
+	if (old_graph == NULL) {
+		name = std::string(data->GetName());
+	} else {
+		name = std::string(old_graph->GetName());
+		delete old_graph;
+	}
+	
+	TGraph *graph = new TGraph(datasize);
+	
+	// Step through data and find each set of values to fill into the graph
+	Double_t x_value, y_value;
+	data->SetBranchAddress(x_col_name, &x_value);
+	data->SetBranchAddress(y_col_name, &y_value);
+	
+	for (int i = 0; i < datasize; i++) {
+		data->GetEntry(i);
+		graph->SetPoint(i, x_value, y_value);
+	}
+	data->ResetBranchAddresses();
 	
 	return graph;
 }
@@ -246,4 +226,34 @@ TGraph *SpectraPlot::CreateScaledTGraphForData(TNtupleD *data, const char *x_col
 	data->ResetBranchAddresses();
 	
 	return graph;
+}
+
+TGraph *SpectraPlot::CreateTGraphMultiplyData(TNtupleD *data, const char *x_col_name, const char *y_col_name, Double_t value, TGraph *old_graph) {
+	
+	Long64_t datasize = data->GetEntries();
+	
+	std::string name;
+	
+	if (old_graph == NULL) {
+		name = std::string(data->GetName());
+	} else {
+		name = std::string(old_graph->GetName());
+		delete old_graph;
+	}
+	
+	TGraph *graph = new TGraph(datasize);
+	
+	// Step through data and find each set of values to fill into the graph
+	Double_t x_value, y_value;
+	data->SetBranchAddress(x_col_name, &x_value);
+	data->SetBranchAddress(y_col_name, &y_value);
+	
+	for (int i = 0; i < datasize; i++) {
+		data->GetEntry(i);
+		graph->SetPoint(i, x_value, y_value * value);
+	}
+	data->ResetBranchAddresses();
+	
+	return graph;
+	
 }
