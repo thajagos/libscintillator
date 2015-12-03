@@ -143,7 +143,6 @@ private:
 	Int_t inset_palette_axis_secondary_div;
 	Int_t inset_palette_axis_tertiary_div;
 	
-	//Int_t palette_div;
 	Double_t palette_margin;
 	Double_t palette_width;
 	Double_t inset_palette_margin;
@@ -157,7 +156,10 @@ private:
 	
 public:
 	
+	void SetPlotWidth(Double_t width) { plot_width = width; };
 	UInt_t PlotWidth() { return plot_width * unit * dpi / 25.4; };
+	Double_t PlotWidthUser() { return plot_width; };
+	void SetPlotHeight(Double_t height) { plot_height = height; };
 	UInt_t PlotHeight() { return plot_height * unit * dpi / 25.4; };
 	
 	
@@ -178,14 +180,19 @@ public:
 	Float_t Em() { return dpi / 72; };
 	void SetTextSize(Float_t pt_size) { text_size = pt_size; };
 	Float_t TextSize() { return text_size * dpi / 72; };
+	Float_t TextSizeUser() { return text_size; };
 	void SetNumberSize(Float_t pt_size) { number_size = pt_size; };
 	Float_t NumberSize() { return number_size * dpi / 72; };
+	Float_t NumberSizeUser() { return number_size; };
 	void SetScaleSize(Float_t pt_size) { scale_size = pt_size; };
 	Float_t ScaleSize() { return scale_size * dpi / 72; };
+	Float_t ScaleSizeUser() { return scale_size; };
 	void SetInsetTextSize(Float_t pt_size) { inset_text_size = pt_size; };
 	Float_t InsetTextSize() { return inset_text_size * dpi / 72; };
+	Float_t InsetTextSizeUser() { return inset_text_size; };
 	void SetInsetNumberSize(Float_t pt_size) { inset_number_size = pt_size; };
 	Float_t InsetNumberSize() { return inset_number_size * dpi / 72; };
+	Float_t InsetNumberSizeUser() { return inset_number_size; };
 	
 	void SetTopMargin(Float_t margin) { top_margin = margin; };
 	Float_t TopMargin() { return top_margin; };
@@ -310,22 +317,23 @@ public:
 	void SetInsetPaletteAxisTertiaryDiv(Int_t div) { inset_palette_axis_tertiary_div = div; };
 	Int_t InsetPaletteAxisTertiaryDiv() { return inset_palette_axis_tertiary_div; };
 	
-	//void SetPaletteDiv(Int_t div) { palette_div = div; };
-	//Int_t PaletteDiv() { return palette_div; };
 	void SetPaletteMargin(Double_t margin) { palette_margin = margin; };
 	Double_t PaletteMargin() { return palette_margin * dpi / 72; };
+	Double_t PaletteMarginUser() { return palette_margin; };
 	void SetPaletteWidth(Double_t width) { palette_width = width; };
 	Double_t PaletteWidth() { return palette_width * dpi / 72; };
+	Double_t PaletteWidthUser() { return palette_width; };
 	void SetInsetPaletteMargin(Double_t margin) { inset_palette_margin = margin; };
 	Double_t InsetPaletteMargin() { return inset_palette_margin * dpi / 72; };
+	Double_t InsetPaletteMarginUser() { return inset_palette_margin; };
 	void SetInsetPaletteWidth(Double_t width) { inset_palette_width = width; };
 	Double_t InsetPaletteWidth() { return inset_palette_width * dpi / 72; };
+	Double_t InsetPaletteWidthUser() { return inset_palette_width; };
 	
 	void SetDisplayStats(Bool_t value) { display_stats = value; };
 	Bool_t DisplayStats() { return display_stats; };
 	void SetInsetDisplayStats(Bool_t value) { inset_display_stats = value; };
 	Bool_t InsetDisplayStats() { return inset_display_stats; };
-	
 	
 	
 	TCanvas *GenerateCanvas(const char *name);
@@ -334,26 +342,22 @@ public:
 	struct axisFormat XAxisFormat();
 	struct axisFormat YAxisFormat();
 	struct axisFormat PaletteAxisFormat();
-	//struct paletteFormat PaletteFormat();
 	struct histFormat1D HistFormat1D();
 	struct histFormat2D HistFormat2D();
 	struct axisFormat InsetXAxisFormat();
 	struct axisFormat InsetYAxisFormat();
 	struct axisFormat InsetPaletteAxisFormat();
-	//struct paletteFormat InsetPaletteFormat();
 	struct histFormat1D InsetHistFormat1D();
 	struct histFormat2D InsetHistFormat2D();
 	
 	static struct axisFormat DefaultXAxisFormat();
 	static struct axisFormat DefaultYAxisFormat();
 	static struct axisFormat DefaultPaletteAxisFormat();
-	//static struct paletteFormat DefaultPaletteFormat();
 	static struct histFormat1D DefaultHistFormat1D();
 	static struct histFormat2D DefaultHistFormat2D();
 	static struct axisFormat DefaultInsetXAxisFormat();
 	static struct axisFormat DefaultInsetYAxisFormat();
 	static struct axisFormat DefaultInsetPaletteAxisFormat();
-	//static struct paletteFormat DefaultInsetPaletteFormat();
 	static struct histFormat1D DefaultInsetHistFormat1D();
 	static struct histFormat2D DefaultInsetHistFormat2D();
 	
@@ -366,60 +370,6 @@ public:
 	static void FormatTGaxis(TGaxis *axis, const char *title, axisFormat format);
 	
 };
-
-
-
-
-/***** Define Default Histogram Formatting Settings *****/
-/*
-struct axisFormat default_xaxis_format = {	kTRUE,			// setDecimals
-	kTRUE,			// centerTitle
-	font_style,		// labelFont
-	number_size,	// labelSize
-	0.005,			// labelOffset
-	font_style,		// titleFont
-	text_size,		// titleSize
-	1.0				// titleOffset
-};
-
-struct axisFormat default_yaxis_format = {	kTRUE,			// setDecimals
-	kTRUE,			// centerTitle
-	font_style,		// labelFont
-	number_size,	// labelSize
-	0.01,			// labelOffset
-	font_style,		// titleFont
-	text_size,		// titleSize
-	1.125			// titleOffset
-};
-
-struct histFormat default_hist_format = {kFALSE, line_width, kBlue+2, default_xaxis_format, default_yaxis_format};
-*/
-
-
-/***** Define Default Inset Histogram Formatting Settings *****/
-
-/*
-struct axisFormat default_inset_xaxis_format = {	kTRU
-	font_style,			// labelFont
-	inset_number_size,	// labelSize
-	0.005,				// labelOffset
-	font_style,			// titleFont
-	inset_text_size,	// titleSize
-	2.25					// titleOffset
-};
-
-struct axisFormat default_inset_yaxis_format = {	kTRUE,				// setDecimals
-	kTRUE,				// centerTitle
-	font_style,			// labelFont
-	inset_number_size,	// labelSize
-	0.01,				// labelOffset
-	font_style,			// titleFont
-	inset_text_size,	// titleSize
-	1.85					// titleOffset
-};
-
-struct histFormat default_inset_hist_format = {kFALSE, inset_line_width, kBlue+2, default_inset_xaxis_format, default_inset_yaxis_format};
-*/
 
 
 #endif

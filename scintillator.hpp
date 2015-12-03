@@ -1,5 +1,6 @@
 #include "files.hpp"
 #include "format.hpp"
+#include "lifetime.hpp"
 #include "lightyield.hpp"
 #include "psdplot.hpp"
 #include "spectra.hpp"

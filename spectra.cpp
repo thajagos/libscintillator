@@ -116,6 +116,7 @@ TGraph *SpectraPlot::CreateTGraphForData(TNtupleD *data, const char *x_col_name,
 	
 	if (old_graph == NULL) {
 		name = std::string(data->GetName());
+		name.append("_graph");
 	} else {
 		name = std::string(old_graph->GetName());
 		delete old_graph;
