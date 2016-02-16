@@ -16,12 +16,16 @@ TNtupleD *SpectraPlot::CreateTNtupleDForPLEmission(const char *name, const char 
 	return FILES::CreateTNtupleDFromFile(name, path, 4, "wavelength:counts", '	');
 }
 
-TNtupleD *CreateTNtupleDForPLExcitation(const char *name, const char *path) {
+TNtupleD *SpectraPlot::CreateTNtupleDForPLExcitation(const char *name, const char *path) {
 	return FILES::CreateTNtupleDFromFile(name, path, 4, "uncorr_wav:uncorr:ref_wav:ref:corr_wav:corr", '	');
 }
 
-TNtupleD *CreateTNtupleDForUVAbsorbance(const char *name, const char *path) {
+TNtupleD *SpectraPlot::CreateTNtupleDForUVAbsorbance(const char *name, const char *path) {
 	return FILES::CreateTNtupleDFromFile(name, path, 2, "wavelength:absorbance", ',');
+}
+
+TNtupleD *SpectraPlot::CreateTNtupleDForUSB2000(const char *name, const char *path, Double_t xmin, Double_t xmax, enum SP_Inst_Mode mode) {
+	return FILES::CreateTNtupleDFromFile(name, path, 1, "wavelength:intensity", ',', "wavelength", xmin, xmax);
 }
 
 TGraph *SpectraPlot::CreateTGraphForPLEmission(const char *name, const char *path, TNtupleD **data_p) {
@@ -96,6 +100,34 @@ TGraph *SpectraPlot::CreateTGraphForUVAbsorbance(const char *name, const char *p
 	for (int i = 0; i < datasize; i++) {
 		data->GetEntry(i);
 		graph->SetPoint(i, wavelength, absorbance);
+	}
+	data->ResetBranchAddresses();
+	
+	if (data_p != NULL) {
+		*data_p = data;
+	} else {
+		delete data;
+	}
+	
+	return graph;
+}
+
+TGraph *SpectraPlot::CreateTGraphForUSB2000(const char *name, const char *path, TNtupleD **data_p, Double_t xmin, Double_t xmax, enum SP_Inst_Mode mode) {
+	
+	TNtupleD *data = CreateTNtupleDForUSB2000(name, path, xmin, xmax, mode);
+	
+	Long64_t datasize = data->GetEntries();
+	
+	TGraph *graph = new TGraph(datasize);
+	
+	// Step through data and find each set of values to fill into the graph
+	Double_t wavelength, intensity;
+	data->SetBranchAddress("wavelength", &wavelength);
+	data->SetBranchAddress("intensity", &intensity);
+	
+	for (int i = 0; i < datasize; i++) {
+		data->GetEntry(i);
+		graph->SetPoint(i, wavelength, intensity);
 	}
 	data->ResetBranchAddresses();
 	

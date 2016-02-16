@@ -75,9 +75,9 @@ public:
 	TH1D *GetCalibration() { return calibration; };
 	TH2D *GetPlot() { return plot; };
 	
-	Double_t XMin() { return x_min; };
+	Double_t XMin(); //{ return x_min; };
 	void SetXMin(Double_t value);
-	Double_t XMax() { return x_max; };
+	Double_t XMax(); //{ return x_max; };
 	void SetXMax(Double_t value);
 	
 	Double_t PlotYMin() { return plot_y_min; };
@@ -130,7 +130,9 @@ public:
 	Int_t Calibrate(Double_t fit_start, Double_t fit_end, Double_t gamma_energy);
 	Int_t Calibrate(Double_t fit_start, Double_t fit_end, Double_t gamma_energy, Double_t edge_pos_guess, Double_t edge_width_guess);
 	
-	Int_t CalculateFigureOfMerit(Double_t peak_cutoff);
+	Int_t CalculateFigureOfMerit(Double_t peak_cutoff, Double_t *fom=NULL);
+	Int_t CalculateFigureOfMerit(Double_t c1_g, Double_t mean1_g, Double_t sigma1_g, Double_t c2_g, Double_t mean2_g, Double_t sigma2_g, Double_t *fom=NULL);
+	Int_t GetFigureOfMeritFitParameters(Double_t *param_array);
 	
 	void ReloadFormats();
 };
