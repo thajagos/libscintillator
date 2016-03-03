@@ -135,6 +135,19 @@ private:
 	Double_t qe_plot_x_min, qe_plot_x_max, qe_plot_y_min, qe_plot_y_max;
 	
 public:
+	char GammaFileDelim() { return gamma_file_delim; };
+	void SetGammaFileDelim(char delim) { gamma_file_delim = delim; };
+	size_t GammaFileSkiplines() { return gamma_file_skiplines; };
+	void SetGammaFileSkiplines(size_t nlines) { gamma_file_skiplines = nlines; };
+	char PLFileDelim() { return pl_file_delim; };
+	void SetPLFileDelim(char delim) { pl_file_delim = delim; };
+	size_t PLFileSkiplines() { return pl_file_skiplines; };
+	void SetPLFileSkiplines(size_t nlines) { pl_file_skiplines = nlines; };
+	char QEFileDelim() { return qe_file_delim; };
+	void SetQEFileDelim(char delim) { qe_file_delim = delim; };
+	size_t QEFileSkiplines() { return qe_file_skiplines; };
+	void SetQEFileSkiplines(size_t nlines) { qe_file_skiplines = nlines; };
+	
 	Double_t GammaPlotXMin() { return gamma_plot_x_min; };
 	void SetGammaPlotXMin(Double_t value);
 	Double_t GammaPlotXMax() { return gamma_plot_x_max; };
