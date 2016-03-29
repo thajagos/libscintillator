@@ -11,6 +11,10 @@
 
 enum SP_Inst_Mode { SP_INST_ABS, SP_INST_TR, SP_INST_PL_EX, SP_INST_PL_EM, SP_INST_PL_INT };
 
+struct SpectrumPoint {
+	Double_t x, y;
+};
+
 class SpectraPlot {
 	
 public:
@@ -32,9 +36,13 @@ public:
 	
 	static TGraph *CreateTGraphMultiplyData(TNtupleD *data, const char *x_col_name, const char *y_col_name, Double_t value, TGraph *old_graph=NULL);
 	
+	static struct SpectrumPoint GetPoint(TGraph *graph, Double_t x);
 	
+	static struct SpectrumPoint FindMin(TGraph *graph, Double_t xmin=-INFINITY, Double_t xmax=INFINITY);
+	static struct SpectrumPoint FindMax(TGraph *graph, Double_t xmin=-INFINITY, Double_t xmax=INFINITY);
 	
-	
+	static Double_t Integrate(TGraph *graph);
+	static Double_t Integrate(TGraph *graph, Double_t xstart, Double_t xend, Double_t dx);
 	
 };
 

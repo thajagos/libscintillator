@@ -290,3 +290,112 @@ TGraph *SpectraPlot::CreateTGraphMultiplyData(TNtupleD *data, const char *x_col_
 	return graph;
 	
 }
+
+struct SpectrumPoint SpectraPlot::GetPoint(TGraph *graph, Double_t x) {
+	
+	struct SpectrumPoint point;
+	
+	point.x = x;
+	point.y = graph->Eval(x);
+	
+	std::cout << "Value of point is (" << point.x << ", " << point.y << ")" << std::endl;
+	
+	return point;
+}
+
+struct SpectrumPoint SpectraPlot::FindMin(TGraph *graph, Double_t xmin, Double_t xmax) {
+	
+	struct SpectrumPoint min = {0, INFINITY};
+	
+	Int_t npoints = graph->GetN();
+	
+	Double_t x_test, y_test;
+	
+	for (int i = 0; i < npoints; i++) {
+		graph->GetPoint(i, x_test, y_test);
+		if (x_test >= xmin && x_test <= xmax && y_test < min.y) {
+			min.x = x_test;
+			min.y = y_test;
+		}
+	}
+	
+	std::cout << "Value of min is (" << min.x << ", " << min.y << ")" << std::endl;
+	
+	return min;
+}
+
+struct SpectrumPoint SpectraPlot::FindMax(TGraph *graph, Double_t xmin, Double_t xmax) {
+	
+	struct SpectrumPoint max = {0, -INFINITY};
+	
+	Int_t npoints = graph->GetN();
+	
+	Double_t x_test, y_test;
+	
+	for (int i = 0; i < npoints; i++) {
+		graph->GetPoint(i, x_test, y_test);
+		if (x_test >= xmin && x_test <= xmax && y_test > max.y) {
+			max.x = x_test;
+			max.y = y_test;
+		}
+	}
+	
+	std::cout << "Value of max is (" << max.x << ", " << max.y << ")" << std::endl;
+	
+	return max;
+}
+
+Double_t SpectraPlot::Integrate(TGraph *graph) {
+	
+	Int_t npoints = graph->GetN();
+	if (npoints < 2) {
+		return NAN;
+	}
+	
+	Double_t prev_x, prev_y;
+	graph->GetPoint(0, prev_x, prev_y);
+	Double_t curr_x, curr_y;
+	Double_t sum = 0;
+	
+	for (int i = 1; i < npoints; i++) {
+		
+		graph->GetPoint(i, curr_x, curr_y);
+		
+		sum += (curr_x - prev_x) * ((prev_y + curr_y) / 2);
+		
+		prev_x = curr_x;
+		prev_y = curr_y;
+		
+	}
+	
+	std::cout << "Value of Integral is: " << sum << std::endl;
+	
+	return sum;
+}
+
+Double_t SpectraPlot::Integrate(TGraph *graph, Double_t xstart, Double_t xend, Double_t dx) {
+	
+	Double_t prev_x = xstart;
+	Double_t prev_y = graph->Eval(xstart);
+	Double_t curr_x, curr_y;
+	Double_t sum = 0;
+	
+	while (prev_x < xend) {
+		
+		curr_x = prev_x + dx;
+		if (curr_x > xend) {
+			curr_x = xend;
+		}
+		curr_y = graph->Eval(curr_x);
+		
+		sum += (curr_x - prev_x) * ((prev_y + curr_y) / 2);
+		
+		prev_x = curr_x;
+		prev_y = curr_y;
+		
+	}
+	
+	std::cout << "Value of Integral is: " << sum << std::endl;
+	
+	return sum;
+}

@@ -161,7 +161,7 @@ public:
 	Double_t PlotWidthUser() { return plot_width; };
 	void SetPlotHeight(Double_t height) { plot_height = height; };
 	UInt_t PlotHeight() { return plot_height * unit * dpi / 25.4; };
-	
+	Double_t PlotHeightUser() { return plot_height; };
 	
 	void SetLineWidth(Width_t width) { line_width = width; };
 	Width_t LineWidth() { return line_width; };
