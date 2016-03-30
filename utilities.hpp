@@ -9,8 +9,8 @@
 
 namespace ScintUtils {
 	
-	Int_t PrintTH1D(TH1D *hist, std::ostream& stream=std::cout);
-	Int_t PrintTH1D(TH1D *hist, const char *filename);
+	Int_t PrintTH1D(TH1D *hist, std::ostream& stream=std::cout, const char *delim="	");
+	Int_t PrintTH1D(TH1D *hist, const char *filename, const char *delim="	");
 	
 	
 	
