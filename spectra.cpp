@@ -24,6 +24,10 @@ TNtupleD *SpectraPlot::CreateTNtupleDForUVAbsorbance(const char *name, const cha
 	return FILES::CreateTNtupleDFromFile(name, path, 2, "wavelength:absorbance", ',');
 }
 
+TNtupleD *SpectraPlot::CreateTNtupleDForUVTransmission(const char *name, const char *path) {
+	return FILES::CreateTNtupleDFromFile(name, path, 2, "wavelength:transmission", ',');
+}
+
 TNtupleD *SpectraPlot::CreateTNtupleDForUSB2000(const char *name, const char *path, Double_t xmin, Double_t xmax, enum SP_Inst_Mode mode) {
 	return FILES::CreateTNtupleDFromFile(name, path, 1, "wavelength:intensity", ',', "wavelength", xmin, xmax);
 }
@@ -100,6 +104,34 @@ TGraph *SpectraPlot::CreateTGraphForUVAbsorbance(const char *name, const char *p
 	for (int i = 0; i < datasize; i++) {
 		data->GetEntry(i);
 		graph->SetPoint(i, wavelength, absorbance);
+	}
+	data->ResetBranchAddresses();
+	
+	if (data_p != NULL) {
+		*data_p = data;
+	} else {
+		delete data;
+	}
+	
+	return graph;
+}
+
+TGraph *SpectraPlot::CreateTGraphForUVTransmission(const char *name, const char *path, TNtupleD **data_p) {
+	
+	TNtupleD *data = CreateTNtupleDForUVTransmission(name, path);
+	
+	Long64_t datasize = data->GetEntries();
+	
+	TGraph *graph = new TGraph(datasize);
+	
+	// Step through data and find each set of values to fill into the graph
+	Double_t wavelength, transmission;
+	data->SetBranchAddress("wavelength", &wavelength);
+	data->SetBranchAddress("transmission", &transmission);
+	
+	for (int i = 0; i < datasize; i++) {
+		data->GetEntry(i);
+		graph->SetPoint(i, wavelength, transmission);
 	}
 	data->ResetBranchAddresses();
 	
