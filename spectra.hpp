@@ -20,16 +20,16 @@ class SpectraPlot {
 public:
 	SpectraPlot();
 	
-	static TNtupleD *CreateTNtupleDForPLEmission(const char *name, const char *path);
-	static TNtupleD *CreateTNtupleDForPLExcitation(const char *name, const char *path);
-	static TNtupleD *CreateTNtupleDForUVAbsorbance(const char *name, const char *path);
-	static TNtupleD *CreateTNtupleDForUVTransmission(const char *name, const char *path);
+	static TNtupleD *CreateTNtupleDForPLEmission(const char *name, const char *path, Double_t xmin=-INFINITY, Double_t xmax=INFINITY);
+	static TNtupleD *CreateTNtupleDForPLExcitation(const char *name, const char *path, Double_t xmin=-INFINITY, Double_t xmax=INFINITY);
+	static TNtupleD *CreateTNtupleDForUVAbsorbance(const char *name, const char *path, Double_t xmin=-INFINITY, Double_t xmax=INFINITY);
+	static TNtupleD *CreateTNtupleDForUVTransmission(const char *name, const char *path, Double_t xmin=-INFINITY, Double_t xmax=INFINITY);
 	static TNtupleD *CreateTNtupleDForUSB2000(const char *name, const char *path, Double_t xmin=-INFINITY, Double_t xmax=INFINITY, enum SP_Inst_Mode mode=SP_INST_PL_INT);
 	
-	static TGraph *CreateTGraphForPLEmission(const char *name, const char *path, TNtupleD **data_p=NULL);
-	static TGraph *CreateTGraphForPLExcitation(const char *name, const char *path, TNtupleD **data_p=NULL);
-	static TGraph *CreateTGraphForUVAbsorbance(const char *name, const char *path, TNtupleD **data_p=NULL);
-	static TGraph *CreateTGraphForUVTransmission(const char *name, const char *path, TNtupleD **data_p=NULL);
+	static TGraph *CreateTGraphForPLEmission(const char *name, const char *path, TNtupleD **data_p=NULL, Double_t xmin=-INFINITY, Double_t xmax=INFINITY);
+	static TGraph *CreateTGraphForPLExcitation(const char *name, const char *path, TNtupleD **data_p=NULL, Double_t xmin=-INFINITY, Double_t xmax=INFINITY);
+	static TGraph *CreateTGraphForUVAbsorbance(const char *name, const char *path, TNtupleD **data_p=NULL, Double_t xmin=-INFINITY, Double_t xmax=INFINITY);
+	static TGraph *CreateTGraphForUVTransmission(const char *name, const char *path, TNtupleD **data_p=NULL, Double_t xmin=-INFINITY, Double_t xmax=INFINITY);
 	static TGraph *CreateTGraphForUSB2000(const char *name, const char *path, TNtupleD **data_p=NULL, Double_t xmin=-INFINITY, Double_t xmax=INFINITY, enum SP_Inst_Mode mode=SP_INST_PL_INT);
 	
 	static TGraph *CreateTGraphForData(TNtupleD *data, const char *x_col_name, const char *y_col_name, TGraph *old_graph=NULL);

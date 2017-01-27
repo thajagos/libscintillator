@@ -4,6 +4,7 @@
 #include <iostream>
 
 #include <libgen.h>
+#include <cmath>
 #include <string.h>
 
 #include "TAxis.h"
@@ -203,7 +204,7 @@ LYSample::~LYSample() {
 
 Double_t LYSample::LightYield() {
 	
-	if (standard == NULL || isnan(standard->compton_edge_position) || isnan(compton_edge_position) || isnan(pl_detection_efficiency) || isnan(standard->pl_detection_efficiency) || isnan(standard->light_yield)) {
+	if (standard == NULL || std::isnan(standard->compton_edge_position) || std::isnan(compton_edge_position) || std::isnan(pl_detection_efficiency) || std::isnan(standard->pl_detection_efficiency) || std::isnan(standard->light_yield)) {
 		return NAN;
 	}
 	
@@ -604,16 +605,16 @@ Int_t LightYieldPlot::CreateNewGammaPlot() {
 	
 	FormatGammaPlot();
 	
-	if (isnan(gamma_plot_x_min)) {
+	if (std::isnan(gamma_plot_x_min)) {
 		gamma_plot_x_min = gamma_plot->GetXaxis()->GetXmin();
 	}
-	if (isnan(gamma_plot_x_max)) {
+	if (std::isnan(gamma_plot_x_max)) {
 		gamma_plot_x_max = gamma_plot->GetXaxis()->GetXmax();
 	}
-	if (isnan(gamma_plot_y_min)) {
+	if (std::isnan(gamma_plot_y_min)) {
 		gamma_plot_y_min = gamma_plot->GetYaxis()->GetXmin();
 	}
-	if (isnan(gamma_plot_y_max)) {
+	if (std::isnan(gamma_plot_y_max)) {
 		gamma_plot_y_max = gamma_plot->GetYaxis()->GetXmax();
 	}
 	gamma_plot->GetXaxis()->SetRangeUser(gamma_plot_x_min, gamma_plot_x_max);
@@ -643,16 +644,16 @@ Int_t LightYieldPlot::CreateNewPLPlot() {
 	
 	FormatPLPlot();
 	
-	if (isnan(pl_plot_x_min)) {
+	if (std::isnan(pl_plot_x_min)) {
 		pl_plot_x_min = pl_plot->GetXaxis()->GetXmin();
 	}
-	if (isnan(pl_plot_x_max)) {
+	if (std::isnan(pl_plot_x_max)) {
 		pl_plot_x_max = pl_plot->GetXaxis()->GetXmax();
 	}
-	if (isnan(pl_plot_y_min)) {
+	if (std::isnan(pl_plot_y_min)) {
 		pl_plot_y_min = pl_plot->GetYaxis()->GetXmin();
 	}
-	if (isnan(pl_plot_y_max)) {
+	if (std::isnan(pl_plot_y_max)) {
 		pl_plot_y_max = pl_plot->GetYaxis()->GetXmax();
 	}
 	pl_plot->GetXaxis()->SetRangeUser(pl_plot_x_min, pl_plot_x_max);
@@ -676,16 +677,16 @@ Int_t LightYieldPlot::CreateNewQEPlot() {
 	
 	FormatQEPlot();
 	
-	if (isnan(qe_plot_x_min)) {
+	if (std::isnan(qe_plot_x_min)) {
 		qe_plot_x_min = qe_plot->GetXaxis()->GetXmin();
 	}
-	if (isnan(pl_plot_x_max)) {
+	if (std::isnan(pl_plot_x_max)) {
 		qe_plot_x_max = qe_plot->GetXaxis()->GetXmax();
 	}
-	if (isnan(pl_plot_y_min)) {
+	if (std::isnan(pl_plot_y_min)) {
 		qe_plot_y_min = qe_plot->GetYaxis()->GetXmin();
 	}
-	if (isnan(pl_plot_y_max)) {
+	if (std::isnan(pl_plot_y_max)) {
 		qe_plot_y_max = qe_plot->GetYaxis()->GetXmax();
 	}
 	qe_plot->GetXaxis()->SetRangeUser(qe_plot_x_min, qe_plot_x_max);
@@ -981,7 +982,7 @@ Int_t LightYieldPlot::CalculateSampleLightYields() {
 	
 	for (size_t i = 0; i < samples.size(); i++) {
 		Double_t sample_ly = samples[i]->LightYield();
-		if (isnan(sample_ly) == 0) {
+		if (std::isnan(sample_ly) == 0) {
 			
 			std::cout << "Light Yield of Sample \"" << samples[i]->name << "\" is: " << sample_ly << " Ph/MeV" << std::endl;
 			

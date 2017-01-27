@@ -12,29 +12,29 @@ SpectraPlot::SpectraPlot() {
 	
 }
 
-TNtupleD *SpectraPlot::CreateTNtupleDForPLEmission(const char *name, const char *path) {
-	return FILES::CreateTNtupleDFromFile(name, path, 4, "wavelength:counts", '	');
+TNtupleD *SpectraPlot::CreateTNtupleDForPLEmission(const char *name, const char *path, Double_t xmin, Double_t xmax) {
+	return FILES::CreateTNtupleDFromFile(name, path, 4, "wavelength:counts", '	', "wavelength", xmin, xmax);
 }
 
-TNtupleD *SpectraPlot::CreateTNtupleDForPLExcitation(const char *name, const char *path) {
-	return FILES::CreateTNtupleDFromFile(name, path, 4, "uncorr_wav:uncorr:ref_wav:ref:corr_wav:corr", '	');
+TNtupleD *SpectraPlot::CreateTNtupleDForPLExcitation(const char *name, const char *path, Double_t xmin, Double_t xmax) {
+	return FILES::CreateTNtupleDFromFile(name, path, 4, "uncorr_wav:uncorr:ref_wav:ref:corr_wav:corr", '	', "corr_wav", xmin, xmax);
 }
 
-TNtupleD *SpectraPlot::CreateTNtupleDForUVAbsorbance(const char *name, const char *path) {
-	return FILES::CreateTNtupleDFromFile(name, path, 2, "wavelength:absorbance", ',');
+TNtupleD *SpectraPlot::CreateTNtupleDForUVAbsorbance(const char *name, const char *path, Double_t xmin, Double_t xmax) {
+	return FILES::CreateTNtupleDFromFile(name, path, 2, "wavelength:absorbance", ',', "wavelength", xmin, xmax);
 }
 
-TNtupleD *SpectraPlot::CreateTNtupleDForUVTransmission(const char *name, const char *path) {
-	return FILES::CreateTNtupleDFromFile(name, path, 2, "wavelength:transmission", ',');
+TNtupleD *SpectraPlot::CreateTNtupleDForUVTransmission(const char *name, const char *path, Double_t xmin, Double_t xmax) {
+	return FILES::CreateTNtupleDFromFile(name, path, 2, "wavelength:transmission", ',', "wavelength", xmin, xmax);
 }
 
 TNtupleD *SpectraPlot::CreateTNtupleDForUSB2000(const char *name, const char *path, Double_t xmin, Double_t xmax, enum SP_Inst_Mode mode) {
 	return FILES::CreateTNtupleDFromFile(name, path, 1, "wavelength:intensity", ',', "wavelength", xmin, xmax);
 }
 
-TGraph *SpectraPlot::CreateTGraphForPLEmission(const char *name, const char *path, TNtupleD **data_p) {
+TGraph *SpectraPlot::CreateTGraphForPLEmission(const char *name, const char *path, TNtupleD **data_p, Double_t xmin, Double_t xmax) {
 	
-	TNtupleD *data = CreateTNtupleDForPLEmission(name, path);
+	TNtupleD *data = CreateTNtupleDForPLEmission(name, path, xmin, xmax);
 	
 	Long64_t datasize = data->GetEntries();
 	
@@ -60,9 +60,9 @@ TGraph *SpectraPlot::CreateTGraphForPLEmission(const char *name, const char *pat
 	return graph;
 }
 
-TGraph *SpectraPlot::CreateTGraphForPLExcitation(const char *name, const char *path, TNtupleD **data_p) {
+TGraph *SpectraPlot::CreateTGraphForPLExcitation(const char *name, const char *path, TNtupleD **data_p, Double_t xmin, Double_t xmax) {
 	
-	TNtupleD *data = CreateTNtupleDForPLExcitation(name, path);
+	TNtupleD *data = CreateTNtupleDForPLExcitation(name, path, xmin, xmax);
 	
 	Long64_t datasize = data->GetEntries();
 	
@@ -88,9 +88,9 @@ TGraph *SpectraPlot::CreateTGraphForPLExcitation(const char *name, const char *p
 	return graph;
 }
 
-TGraph *SpectraPlot::CreateTGraphForUVAbsorbance(const char *name, const char *path, TNtupleD **data_p) {
+TGraph *SpectraPlot::CreateTGraphForUVAbsorbance(const char *name, const char *path, TNtupleD **data_p, Double_t xmin, Double_t xmax) {
 	
-	TNtupleD *data = CreateTNtupleDForUVAbsorbance(name, path);
+	TNtupleD *data = CreateTNtupleDForUVAbsorbance(name, path, xmin, xmax);
 	
 	Long64_t datasize = data->GetEntries();
 	
@@ -116,9 +116,9 @@ TGraph *SpectraPlot::CreateTGraphForUVAbsorbance(const char *name, const char *p
 	return graph;
 }
 
-TGraph *SpectraPlot::CreateTGraphForUVTransmission(const char *name, const char *path, TNtupleD **data_p) {
+TGraph *SpectraPlot::CreateTGraphForUVTransmission(const char *name, const char *path, TNtupleD **data_p, Double_t xmin, Double_t xmax) {
 	
-	TNtupleD *data = CreateTNtupleDForUVTransmission(name, path);
+	TNtupleD *data = CreateTNtupleDForUVTransmission(name, path, xmin, xmax);
 	
 	Long64_t datasize = data->GetEntries();
 	
