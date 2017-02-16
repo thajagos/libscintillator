@@ -517,7 +517,7 @@ TGraph *SpectraPlot::TGraphScale(TGraph *graph, Double_t xmin, Double_t xmax, Do
 	for (int i = 0; i < graphsize; i++) {
 		current->GetPoint(i, curr_x, curr_y);
 		
-		scaled_y = (curr_y - graph_min.y) / (graph_max.y - graph_max.x) * (ymax - ymin) + ymin;
+		scaled_y = (curr_y - graph_min.y) / (graph_max.y - graph_min.y) * (ymax - ymin) + ymin;
 		
 		scaled->SetPoint(i, curr_x, scaled_y);
 	}
