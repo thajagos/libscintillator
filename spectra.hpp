@@ -33,7 +33,7 @@ public:
 	static TGraph *CreateTGraphForUSB2000(const char *name, const char *path, TNtupleD **data_p=NULL, Double_t xmin=-INFINITY, Double_t xmax=INFINITY, enum SP_Inst_Mode mode=SP_INST_PL_INT);
 	
 	static TGraph *CreateTGraphForData(TNtupleD *data, const char *x_col_name, const char *y_col_name, TGraph *old_graph=NULL);
-	static TGraph *CreateScaledTGraphForData(TNtupleD *data, const char *x_col_name, const char *y_col_name, Double_t min, Double_t max, TGraph *old_graph=NULL);
+	static TGraph *CreateScaledTGraphForData(TNtupleD *data, const char *x_col_name, const char *y_col_name, Double_t ymin, Double_t ymax, TGraph *old_graph=NULL);
 	static TGraph *CreateScaledTGraphForData(TNtupleD *data, const char *x_col_name, const char *y_col_name, Double_t xmin, Double_t xmax, Double_t ymin, Double_t ymax, TGraph *old_graph=NULL);
 	
 	static TGraph *CreateTGraphMultiplyData(TNtupleD *data, const char *x_col_name, const char *y_col_name, Double_t value, TGraph *old_graph=NULL);
@@ -45,6 +45,11 @@ public:
 	
 	static Double_t Integrate(TGraph *graph);
 	static Double_t Integrate(TGraph *graph, Double_t xstart, Double_t xend, Double_t dx);
+	
+	
+	static TGraph *TGraphMovingAverage(TGraph *graph, UInt_t wsize, bool replace=false);
+	static TGraph *TGraphScale(TGraph *graph, Double_t xmin, Double_t xmax, Double_t ymin, Double_t ymax, bool replace=false);
+	static TGraph *TGraphScale(TGraph *graph, Double_t ymin, Double_t ymax, bool replace=false);
 	
 };
 

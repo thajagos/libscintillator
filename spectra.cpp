@@ -202,7 +202,7 @@ TGraph *SpectraPlot::CreateTGraphForData(TNtupleD *data, const char *x_col_name,
 	return graph;
 }
 
-TGraph *SpectraPlot::CreateScaledTGraphForData(TNtupleD *data, const char *x_col_name, const char *y_col_name, Double_t min, Double_t max, TGraph *old_graph) {
+TGraph *SpectraPlot::CreateScaledTGraphForData(TNtupleD *data, const char *x_col_name, const char *y_col_name, Double_t ymin, Double_t ymax, TGraph *old_graph) {
 	
 	Double_t data_min = data->GetMinimum(y_col_name);
 	Double_t data_max = data->GetMaximum(y_col_name);
@@ -229,7 +229,7 @@ TGraph *SpectraPlot::CreateScaledTGraphForData(TNtupleD *data, const char *x_col
 	for (int i = 0; i < datasize; i++) {
 		data->GetEntry(i);
 		
-		y_value = (y_value - data_min) / (data_max - data_min) * (max - min) + min;
+		y_value = (y_value - data_min) / (data_max - data_min) * (ymax - ymin) + ymin;
 		
 		graph->SetPoint(i, x_value, y_value);
 	}
@@ -430,4 +430,106 @@ Double_t SpectraPlot::Integrate(TGraph *graph, Double_t xstart, Double_t xend, D
 	std::cout << "Value of Integral is: " << sum << std::endl;
 	
 	return sum;
+}
+
+
+TGraph *SpectraPlot::TGraphMovingAverage(TGraph *graph, UInt_t wsize, bool replace) {
+	
+	Int_t graphsize = graph->GetN();
+	
+	TGraph *current, *averaged;
+	
+	// Allocate temporary TGraph depending on the value of replace
+	if (replace) {
+		current = new TGraph(*graph);
+		averaged = graph;
+	} else {
+		current = graph;
+		averaged = new TGraph(*graph);
+		
+		// Rename the new TGraph
+		std::string name = std::string(graph->GetName());
+		name.append("_mwaveraged");
+		averaged->SetName(name.c_str());
+		
+	}
+	
+	// Step through the graph data
+	Double_t curr_x, curr_y;
+	
+	for (int i = 0; i < graphsize; i++) {
+		current->GetPoint(i, curr_x, curr_y);
+		
+		Double_t win_x, win_y;
+		Double_t sum = 0;
+		
+		for (int j = i - (int) wsize; j <= i + (int) wsize; j++) {
+			
+			if (j < 0) {					// Case where j is below the lower bound of the graph's data
+				current->GetPoint(0, win_x, win_y);
+			} else if (j >= graphsize) {	// Case where j is greater than the upper bound
+				current->GetPoint(graphsize - 1, win_x, win_y);
+			} else {
+				current->GetPoint(j, win_x, win_y);
+			}
+			
+			sum+=win_y;
+		}
+		
+		Double_t average_y = sum / (2 * wsize + 1);
+		
+		averaged->SetPoint(i, curr_x, average_y);
+	}
+	
+	// Cleanup
+	if (replace) {
+		delete current;
+	}
+	
+	return averaged;
+}
+
+TGraph *SpectraPlot::TGraphScale(TGraph *graph, Double_t xmin, Double_t xmax, Double_t ymin, Double_t ymax, bool replace) {
+	
+	Int_t graphsize = graph->GetN();
+	
+	SpectrumPoint graph_min = FindMin(graph, xmin, xmax);
+	SpectrumPoint graph_max = FindMax(graph, xmin, xmax);
+	
+	TGraph *current, *scaled;
+	
+	// Allocate temporary TGraph depending on the value of replace
+	if (replace) {
+		current = new TGraph(*graph);
+		scaled = graph;
+	} else {
+		current = graph;
+		scaled = new TGraph(*graph);
+		
+		// Rename the new TGraph
+		std::string name = std::string(graph->GetName());
+		name.append("_scaled");
+		scaled->SetName(name.c_str());
+	}
+	
+	// Step through the current graph and fille the scaled graph from the calculated values
+	Double_t curr_x, curr_y, scaled_y;
+	for (int i = 0; i < graphsize; i++) {
+		current->GetPoint(i, curr_x, curr_y);
+		
+		scaled_y = (curr_y - graph_min.y) / (graph_max.y - graph_max.x) * (ymax - ymin) + ymin;
+		
+		scaled->SetPoint(i, curr_x, scaled_y);
+	}
+	
+	// Cleanup
+	if (replace) {
+		delete current;
+	}
+	
+	return scaled;
+}
+
+TGraph *SpectraPlot::TGraphScale(TGraph *graph, Double_t ymin, Double_t ymax, bool replace) {
+	return SpectraPlot::TGraphScale(graph, -INFINITY, INFINITY, ymin, ymax, replace);
 }
