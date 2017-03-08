@@ -512,7 +512,7 @@ TGraph *SpectraPlot::TGraphScale(TGraph *graph, Double_t xmin, Double_t xmax, Do
 		scaled->SetName(name.c_str());
 	}
 	
-	// Step through the current graph and fille the scaled graph from the calculated values
+	// Step through the current graph and update the scaled graph from the calculated values
 	Double_t curr_x, curr_y, scaled_y;
 	for (int i = 0; i < graphsize; i++) {
 		current->GetPoint(i, curr_x, curr_y);
@@ -532,4 +532,35 @@ TGraph *SpectraPlot::TGraphScale(TGraph *graph, Double_t xmin, Double_t xmax, Do
 
 TGraph *SpectraPlot::TGraphScale(TGraph *graph, Double_t ymin, Double_t ymax, bool replace) {
 	return SpectraPlot::TGraphScale(graph, -INFINITY, INFINITY, ymin, ymax, replace);
+}
+
+TGraph *SpectraPlot::TGraphScaleManual(TGraph *graph, Double_t old_min, Double_t old_max, Double_t new_min, Double_t new_max, bool replace) {
+	
+	Int_t graphsize = graph->GetN();
+	
+	TGraph *scaled;
+	
+	// Allocate new TGraph depending on the value of replace
+	if (replace) {
+		scaled = graph;
+	} else {
+		scaled = new TGraph(*graph);
+		
+		// Rename the new TGraph
+		std::string name = std::string(graph->GetName());
+		name.append("_scaled");
+		scaled->SetName(name.c_str());
+	}
+	
+	// Step through the scaled graph and recalculated the point values
+	Double_t curr_x, curr_y, scaled_y;
+	for (int i = 0; i < graphsize; i++) {
+		graph->GetPoint(i, curr_x, curr_y);
+		
+		scaled_y = (curr_y - old_min) / (old_max - old_min) * (new_max - new_min) + new_min;
+		
+		scaled->SetPoint(i, curr_x, scaled_y);
+	}
+	
+	return scaled;
 }

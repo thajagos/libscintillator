@@ -50,7 +50,7 @@ public:
 	static TGraph *TGraphMovingAverage(TGraph *graph, UInt_t wsize, bool replace=false);
 	static TGraph *TGraphScale(TGraph *graph, Double_t xmin, Double_t xmax, Double_t ymin, Double_t ymax, bool replace=false);
 	static TGraph *TGraphScale(TGraph *graph, Double_t ymin, Double_t ymax, bool replace=false);
-	
+	static TGraph *TGraphScaleManual(TGraph *graph, Double_t old_min, Double_t old_max, Double_t new_min, Double_t new_max, bool replace=false);
 };
 
 
