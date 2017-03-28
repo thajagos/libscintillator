@@ -129,6 +129,8 @@ public:
 	
 	Int_t Calibrate(Double_t fit_start, Double_t fit_end, Double_t gamma_energy);
 	Int_t Calibrate(Double_t fit_start, Double_t fit_end, Double_t gamma_energy, Double_t edge_pos_guess, Double_t edge_width_guess);
+	Int_t Calibrate(Double_t fit_start, Double_t fit_end, Double_t gamma_energy, Double_t edge_pos_guess, Double_t edge_width_guess, Double_t alpha_pos_guess, Double_t alpha_width_guess);
+	Int_t Calibrate(Double_t fit_start, Double_t fit_end, Double_t gamma_energy, Double_t edge_pos_guess, Double_t edge_width_guess, Double_t edge_height_guess, Double_t alpha_pos_guess, Double_t alpha_width_guess, Double_t alpha_height_guess);
 	
 	Int_t CalculateFigureOfMerit(Double_t peak_cutoff, Double_t *fom=NULL);
 	Int_t CalculateFigureOfMerit(Double_t c1_g, Double_t mean1_g, Double_t sigma1_g, Double_t c2_g, Double_t mean2_g, Double_t sigma2_g, Double_t *fom=NULL);
