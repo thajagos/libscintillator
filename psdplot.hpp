@@ -68,6 +68,7 @@ private:
 	Double_t figure_of_merit_threshold;
 	
 	Double_t compton_edge_position;
+	Double_t alpha_peak_position;
 	
 	ENERGY_UNIT plot_energy_unit;
 	
@@ -107,7 +108,13 @@ public:
 	
 	enum active_plot GetActivePlot() { return active_plot; };
 	
-	Double_t ComptonEdgePosition() { return compton_edge_position * total_integral_scaling_factor; };
+	Double_t ComptonEdgePosition() { return compton_edge_position; };
+	Double_t ComptonEdgeEnergy() { return compton_edge_position * total_integral_scaling_factor; };
+	std::string ComptonEdgeEnergyString();
+	
+	Double_t AlphaPeakPosition() { return alpha_peak_position; };
+	Double_t AlphaPeakEnergy() { return alpha_peak_position * total_integral_scaling_factor; };
+	std::string AlphaPeakEnergyString();
 	
 private:
 	Int_t ReadDataFromFile(const char *path, size_t skiplines);

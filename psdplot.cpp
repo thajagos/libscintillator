@@ -2,6 +2,7 @@
 
 #include <fstream>
 #include <iostream>
+#include <sstream>
 
 
 PSD_plot::PSD_plot(TPad *pad, const char *path, const char *name, size_t skiplines, FormatManager *fm) :
@@ -40,6 +41,7 @@ PSD_plot::PSD_plot(TPad *pad, const char *path, const char *name, size_t skiplin
 	total_integral_scaling_factor(1.0),
 	figure_of_merit_threshold(0.0),
 	compton_edge_position(NAN),
+	alpha_peak_position(NAN),
 	plot_energy_unit(UNIT_keV) {
 	
 	data_name.append("_data");
@@ -224,6 +226,18 @@ void PSD_plot::SetFigureOfMeritBins(Int_t value) {
 	figure_of_merit_bins = value;
 	figure_of_merit_needs_update = kTRUE;
 	DrawActive();
+}
+
+std::string PSD_plot::ComptonEdgeEnergyString() {
+	std::stringstream output;
+	output << ComptonEdgeEnergy() / PlotEnergyUnitValue() << " " << PlotEnergyUnitString();
+	return output.str();
+}
+
+std::string PSD_plot::AlphaPeakEnergyString() {
+	std::stringstream output;
+	output << AlphaPeakEnergy() / PlotEnergyUnitValue() << " " << PlotEnergyUnitString();
+	return output.str();
 }
 
 Int_t PSD_plot::ReadDataFromFile(const char *path, size_t skiplines) {
@@ -537,6 +551,7 @@ Int_t PSD_plot::Calibrate(Double_t fit_start, Double_t fit_end, Double_t gamma_e
 	compton_edge->GetParameters(&par[0]);
 	
 	compton_edge_position = par[3];
+	alpha_peak_position = NAN;
 	
 	std::cout << "Position of the Compton Edge is: " << compton_edge_position << std::endl;
 	
@@ -571,6 +586,7 @@ Int_t PSD_plot::Calibrate(Double_t fit_start, Double_t fit_end, Double_t gamma_e
 	compton_edge->GetParameters(&par[0]);
 	
 	compton_edge_position = par[3];
+	alpha_peak_position = NAN;
 	
 	std::cout << "Position of the Compton Edge is: " << compton_edge_position << std::endl;
 	
@@ -607,6 +623,7 @@ Int_t PSD_plot::Calibrate(Double_t fit_start, Double_t fit_end, Double_t gamma_e
 	compton_edge->GetParameters(&par[0]);
 	
 	compton_edge_position = par[3];
+	alpha_peak_position = par[5];
 	
 	std::cout << "Position of the Compton Edge is: " << compton_edge_position << std::endl;
 	
@@ -645,6 +662,7 @@ Int_t PSD_plot::Calibrate(Double_t fit_start, Double_t fit_end, Double_t gamma_e
 	compton_edge->GetParameters(&par[0]);
 	
 	compton_edge_position = par[3];
+	alpha_peak_position = par[5];
 	
 	std::cout << "Position of the Compton Edge is: " << compton_edge_position << std::endl;
 	
