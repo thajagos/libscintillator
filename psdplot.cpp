@@ -720,6 +720,48 @@ Int_t PSD_plot::CalculateFigureOfMerit(Double_t peak_cutoff, Double_t *fom) {
 	return fit_result;
 }
 
+Int_t PSD_plot::CalculateFigureOfMerit(Double_t fit_start, Double_t fit_end, Double_t peak_cutoff, Double_t *fom) {
+	
+	if (figure_of_merit == NULL || figure_of_merit_needs_update == kTRUE) {
+		CreateNewFigureOfMerit();
+	}
+	
+	delete figure_of_merit_peak1;
+	delete figure_of_merit_peak2;
+	delete figure_of_merit_fit;
+	
+	figure_of_merit_peak1 = new TF1("peak1", "gaus", plot_y_min, peak_cutoff);
+	figure_of_merit_peak2 = new TF1("peak2", "gaus", peak_cutoff, plot_y_max);
+	figure_of_merit_fit = new TF1("figure_of_merit_fit", "gaus(0) + gaus(3)", fit_start, fit_end);
+	figure_of_merit_fit->SetParNames("Constant1", "Mean1", "Sigma1", "Constant2", "Mean2", "Sigma2");
+	
+	Double_t par[6];
+	figure_of_merit->Fit(figure_of_merit_peak1, "R");
+	figure_of_merit->Fit(figure_of_merit_peak2, "R");
+	figure_of_merit_peak1->GetParameters(&par[0]);
+	figure_of_merit_peak2->GetParameters(&par[3]);
+	figure_of_merit_fit->SetParameters(par);
+	Int_t fit_result = figure_of_merit->Fit(figure_of_merit_fit, "R");
+	
+	figure_of_merit_fit->GetParameters(&par[0]);
+	Double_t mean1 = par[1];
+	Double_t sigma1 = par[2];
+	Double_t mean2 = par[4];
+	Double_t sigma2 = par[5];
+	Double_t figure_of_merit_result = (mean2 - mean1) / (2.355 *(sigma1 + sigma2));
+	
+	std::cout << "Figure of merit is: " << figure_of_merit_result << std::endl;
+	
+	if (fom != NULL) {
+		*fom = figure_of_merit_result;
+	}
+	
+	figure_of_merit_needs_update = kTRUE;
+	DrawActive();
+	
+	return fit_result;
+}
+
 Int_t PSD_plot::CalculateFigureOfMerit(Double_t c1_g, Double_t mean1_g, Double_t sigma1_g, Double_t c2_g, Double_t mean2_g, Double_t sigma2_g, Double_t *fom) {
 	
 	if (figure_of_merit == NULL || figure_of_merit_needs_update == kTRUE) {
@@ -730,16 +772,46 @@ Int_t PSD_plot::CalculateFigureOfMerit(Double_t c1_g, Double_t mean1_g, Double_t
 	delete figure_of_merit_peak2;
 	delete figure_of_merit_fit;
 	
-	//figure_of_merit_peak1 = new TF1("peak1", "gaus", plot_y_min, plot_y_max);
-	//figure_of_merit_peak2 = new TF1("peak2", "gaus", peak_y_min, plot_y_max);
 	figure_of_merit_fit = new TF1("figure_of_merit_fit", "gaus(0) + gaus(3)", plot_y_min, plot_y_max);
 	figure_of_merit_fit->SetParNames("Constant1", "Mean1", "Sigma1", "Constant2", "Mean2", "Sigma2");
 	
 	Double_t par[6] = {c1_g, mean1_g, sigma1_g, c2_g, mean2_g, sigma2_g};
-	//figure_of_merit->Fit(figure_of_merit_peak1, "R");
-	//figure_of_merit->Fit(figure_of_merit_peak2, "R");
-	//figure_of_merit_peak1->GetParameters(&par[0]);
-	//figure_of_merit_peak2->GetParameters(&par[3]);
+	figure_of_merit_fit->SetParameters(par);
+	Int_t fit_result = figure_of_merit->Fit(figure_of_merit_fit, "R");
+	
+	figure_of_merit_fit->GetParameters(&par[0]);
+	Double_t mean1 = par[1];
+	Double_t sigma1 = par[2];
+	Double_t mean2 = par[4];
+	Double_t sigma2 = par[5];
+	Double_t figure_of_merit_result = (mean2 - mean1) / (2.355 *(sigma1 + sigma2));
+	
+	std::cout << "Figure of merit is: " << figure_of_merit_result << std::endl;
+	
+	if (fom != NULL) {
+		*fom = figure_of_merit_result;
+	}
+	
+	figure_of_merit_needs_update = kTRUE;
+	DrawActive();
+	
+	return fit_result;
+}
+
+Int_t PSD_plot::CalculateFigureOfMerit(Double_t fit_start, Double_t fit_end, Double_t c1_g, Double_t mean1_g, Double_t sigma1_g, Double_t c2_g, Double_t mean2_g, Double_t sigma2_g, Double_t *fom) {
+	
+	if (figure_of_merit == NULL || figure_of_merit_needs_update == kTRUE) {
+		CreateNewFigureOfMerit();
+	}
+	
+	delete figure_of_merit_peak1;
+	delete figure_of_merit_peak2;
+	delete figure_of_merit_fit;
+	
+	figure_of_merit_fit = new TF1("figure_of_merit_fit", "gaus(0) + gaus(3)", fit_start, fit_end);
+	figure_of_merit_fit->SetParNames("Constant1", "Mean1", "Sigma1", "Constant2", "Mean2", "Sigma2");
+	
+	Double_t par[6] = {c1_g, mean1_g, sigma1_g, c2_g, mean2_g, sigma2_g};
 	figure_of_merit_fit->SetParameters(par);
 	Int_t fit_result = figure_of_merit->Fit(figure_of_merit_fit, "R");
 	
