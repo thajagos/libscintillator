@@ -33,7 +33,7 @@ public:
 	static TH1D *CreateTH1DForLifetime(const char *name, const char *path, LTRange range, TIME_UNIT tunit, TNtupleD **data_p=NULL);
 	static TH1D *CreateNormalizedTH1DForLifetime(const char *name, const char *path, LTRange range, TIME_UNIT tunit, Double_t maxvalue=1.0, TNtupleD **data_p=NULL);
 	
-	static TF1 *FitTH1DExponential(TH1D *hist, Double_t start, Double_t end, Double_t I0_guess, Double_t lifetime_guess, const char *name=NULL);
+	static TF1 *FitTH1DExponential(TH1D *hist, Double_t start, Double_t end, Double_t I0_guess, Double_t lifetime_guess, const char *name=NULL, TFitResultPtr *fit_result=NULL, const char *options="");
 	
 	
 	

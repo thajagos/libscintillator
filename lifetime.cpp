@@ -121,7 +121,7 @@ TH1D *LifetimePlot::CreateNormalizedTH1DForLifetime(const char *name, const char
 	return hist;
 }
 
-TF1 *LifetimePlot::FitTH1DExponential(TH1D *hist, Double_t start, Double_t end, Double_t I0_guess, Double_t lifetime_guess, const char *name) {
+TF1 *LifetimePlot::FitTH1DExponential(TH1D *hist, Double_t start, Double_t end, Double_t I0_guess, Double_t lifetime_guess, const char *name, TFitResultPtr *fit_result, const char *options) {
 	
 	std::string fit_name;
 	if (name == NULL) {
@@ -135,7 +135,13 @@ TF1 *LifetimePlot::FitTH1DExponential(TH1D *hist, Double_t start, Double_t end, 
 	fit->SetParNames("I0", "Lifetime");
 	fit->SetParameters(I0_guess, lifetime_guess);
 	
-	hist->Fit(fit, "R");
+	std::string fit_options = std::string(options);
+	fit_options.append("RS");
+	
+	TFitResultPtr result = hist->Fit(fit, fit_options.c_str());
+	if (fit_result) {
+		*fit_result = result;
+	}
 	
 	return fit;
 }
