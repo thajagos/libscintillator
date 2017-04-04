@@ -35,6 +35,8 @@ public:
 	
 	static TF1 *FitTH1DExponential(TH1D *hist, Double_t start, Double_t end, Double_t I0_guess, Double_t lifetime_guess, const char *name=NULL, TFitResultPtr *fit_result=NULL, const char *options="");
 	
+	static Double_t CalculateMeanSquaredError(TH1D *hist, TF1 *fit);
+	
 	
 	
 };
