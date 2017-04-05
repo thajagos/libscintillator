@@ -145,31 +145,3 @@ TF1 *LifetimePlot::FitTH1DExponential(TH1D *hist, Double_t start, Double_t end, 
 	
 	return fit;
 }
-
-
-Double_t LifetimePlot::CalculateMeanSquaredError(TH1D *hist, TF1 *fit) {
-	
-	Int_t hist_size = hist->GetSize();
-	
-	Double_t fit_min, fit_max;
-	fit->GetRange(fit_min, fit_max);
-	
-	Double_t sum_squared_error = 0;
-	Int_t num = 0;
-	
-	for (Int_t i = 1; i < hist_size; i++) {
-		
-		Double_t bin_center = hist->GetBinCenter(i);
-		
-		if (bin_center >= fit_min && bin_center <= fit_max) {
-			
-			Double_t bin_value = hist->GetBinContent(i);
-			Double_t fit_value = fit->Eval(bin_center);
-			
-			sum_squared_error += pow(fit_value - bin_value, 2);
-			num++;
-		}
-	}
-	
-	return sum_squared_error / num;
-}

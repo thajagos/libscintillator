@@ -4,4 +4,5 @@
 #include "lightyield.hpp"
 #include "psdplot.hpp"
 #include "spectra.hpp"
+#include "statistics.hpp"
 #include "utilities.hpp"

@@ -1,4 +1,4 @@
-OBJECTS= files.o format.o lifetime.o lightyield.o psdplot.o  spectra.o units.o utilities.o
+OBJECTS= files.o format.o lifetime.o lightyield.o psdplot.o  spectra.o statistics.o units.o utilities.o
 CXXFLAGS = -g -Wall -O0 -std=c++11 -shared -fPIC `root-config --cflags`
 LDLIBS=`root-config --glibs`
 CXX=g++
