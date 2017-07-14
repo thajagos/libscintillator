@@ -552,7 +552,7 @@ TGraph *SpectraPlot::TGraphScaleManual(TGraph *graph, Double_t old_min, Double_t
 		scaled->SetName(name.c_str());
 	}
 	
-	// Step through the scaled graph and recalculated the point values
+	// Step through the scaled graph and recalculate the point values
 	Double_t curr_x, curr_y, scaled_y;
 	for (int i = 0; i < graphsize; i++) {
 		graph->GetPoint(i, curr_x, curr_y);
@@ -563,4 +563,47 @@ TGraph *SpectraPlot::TGraphScaleManual(TGraph *graph, Double_t old_min, Double_t
 	}
 	
 	return scaled;
+}
+
+
+TGraph *SpectraPlot::BaselineSubtractAverage(TGraph *graph, Double_t bl_start, Double_t bl_end, Double_t bl_dx, bool replace) {
+	
+	Int_t graphsize = graph->GetN();
+	
+	// Calculate the average value over the baseline region
+	Double_t average = SpectraPlot::Integrate(graph, bl_start, bl_end, bl_dx) / (bl_end - bl_start);
+	
+	TGraph *current, *subtracted;
+	
+	// Allocate temporary TGraph depending on the value of replace
+	if (replace) {
+		current = new TGraph(*graph);
+		subtracted = graph;
+	} else {
+		current = graph;
+		subtracted = new TGraph(*graph);
+		
+		// Rename the new TGraph
+		std::string name = std::string(graph->GetName());
+		name.append("_blsubtracted");
+		subtracted->SetName(name.c_str());
+	}
+	
+	
+	// Step through the graph data and subtract the baseline average from the y-values
+	Double_t curr_x, curr_y, subtracted_y;
+	for (int i = 0; i < graphsize; i++) {
+		current->GetPoint(i, curr_x, curr_y);
+		
+		subtracted_y = curr_y - average;
+		
+		subtracted->SetPoint(i, curr_x, subtracted_y);
+	}
+	
+	// Cleanup
+	if (replace) {
+		delete current;
+	}
+	
+	return subtracted;
 }
