@@ -32,6 +32,10 @@ TNtupleD *SpectraPlot::CreateTNtupleDForUSB2000(const char *name, const char *pa
 	return FILES::CreateTNtupleDFromFile(name, path, 1, "wavelength:intensity", ',', "wavelength", xmin, xmax);
 }
 
+TNtupleD *SpectraPlot::CreateTNtupleDForCSV_XY(const char *name, const char *path, size_t skiplines, Double_t xmin, Double_t xmax) {
+	return FILES::CreateTNtupleDFromFile(name, path, skiplines, "X:Y", ',', "X", xmin, xmax);
+}
+
 TGraph *SpectraPlot::CreateTGraphForPLEmission(const char *name, const char *path, TNtupleD **data_p, Double_t xmin, Double_t xmax) {
 	
 	TNtupleD *data = CreateTNtupleDForPLEmission(name, path, xmin, xmax);
@@ -132,6 +136,34 @@ TGraph *SpectraPlot::CreateTGraphForUVTransmission(const char *name, const char 
 	for (int i = 0; i < datasize; i++) {
 		data->GetEntry(i);
 		graph->SetPoint(i, wavelength, transmission);
+	}
+	data->ResetBranchAddresses();
+	
+	if (data_p != NULL) {
+		*data_p = data;
+	} else {
+		delete data;
+	}
+	
+	return graph;
+}
+
+TGraph *SpectraPlot::CreateTGraphForCSV_XY(const char *name, const char *path, size_t skiplines, TNtupleD **data_p, Double_t xmin, Double_t xmax) {
+	
+	TNtupleD *data = CreateTNtupleDForCSV_XY(name, path, skiplines, xmin, xmax);
+	
+	Long64_t datasize = data->GetEntries();
+	
+	TGraph *graph = new TGraph(datasize);
+	
+	// Step trhough data and find each set of values to fill into the graph
+	Double_t curr_x, curr_y;
+	data->SetBranchAddress("X", &curr_x);
+	data->SetBranchAddress("Y", &curr_y);
+	
+	for (int i = 0; i < datasize; i++) {
+		data->GetEntry(i);
+		graph->SetPoint(i, curr_x, curr_y);
 	}
 	data->ResetBranchAddresses();
 	
@@ -606,4 +638,157 @@ TGraph *SpectraPlot::BaselineSubtractAverage(TGraph *graph, Double_t bl_start, D
 	}
 	
 	return subtracted;
+}
+
+
+TGraph *SpectraPlot::TGraphAdd(TGraph *graph1, TGraph *graph2, bool replace) {
+	
+	Int_t graphsize = graph1->GetN();
+	
+	TGraph *current, *added;
+	
+	// Allocate new TGraph depending on the value of replace
+	if (replace) {
+		current = new TGraph(*graph1);
+		added = graph1;
+	} else {
+		current = graph1;
+		added = new TGraph(*graph1);
+		
+		// Rename the new TGraph
+		std::stringstream name;
+		name << graph1->GetName() << "_+_" << graph2->GetName();
+		added->SetName(name.str().c_str());
+	}
+	
+	// Step through the graph1 data and add interpolated values from graph2
+	Double_t curr_x, curr_y, added_y;
+	for (int i = 0; i < graphsize; i++) {
+		current->GetPoint(i, curr_x, curr_y);
+		
+		added_y = curr_y + graph2->Eval(curr_x);
+		
+		added->SetPoint(i, curr_x, added_y);
+	}
+	
+	// Cleanup
+	if (replace) {
+		delete current;
+	}
+	
+	return added;
+}
+
+TGraph *SpectraPlot::TGraphSubtract(TGraph *graph1, TGraph *graph2, bool replace) {
+	
+	Int_t graphsize = graph1->GetN();
+	
+	TGraph *current, *subtracted;
+	
+	// Allocate new TGraph depending on the value of replace
+	if (replace) {
+		current = new TGraph(*graph1);
+		subtracted = graph1;
+	} else {
+		current = graph1;
+		subtracted = new TGraph(*graph1);
+		
+		// Rename the new TGraph
+		std::stringstream name;
+		name << graph1->GetName() << "_-_" << graph2->GetName();
+		subtracted->SetName(name.str().c_str());
+	}
+	
+	// Step through the graph1 data and subtract interpolated values from graph2
+	Double_t curr_x, curr_y, subtracted_y;
+	for (int i = 0; i < graphsize; i++) {
+		current->GetPoint(i, curr_x, curr_y);
+		
+		subtracted_y = curr_y - graph2->Eval(curr_x);
+		
+		subtracted->SetPoint(i, curr_x, subtracted_y);
+	}
+	
+	// Cleanup
+	if (replace) {
+		delete current;
+	}
+	
+	return subtracted;
+}
+
+TGraph *SpectraPlot::TGraphMultiply(TGraph *graph1, TGraph *graph2, bool replace) {
+	
+	Int_t graphsize = graph1->GetN();
+	
+	TGraph *current, *multiplied;
+	
+	// Allocate new TGraph depending on the value of replace
+	if (replace) {
+		current = new TGraph(*graph1);
+		multiplied = graph1;
+	} else {
+		current = graph1;
+		multiplied = new TGraph(*graph1);
+		
+		// Rename the new TGraph
+		std::stringstream name;
+		name << graph1->GetName() << "_*_" << graph2->GetName();
+		multiplied->SetName(name.str().c_str());
+	}
+	
+	// Step through the graph1 data and multiply interpolated values from graph2
+	Double_t curr_x, curr_y, multiplied_y;
+	for (int i = 0; i < graphsize; i++) {
+		current->GetPoint(i, curr_x, curr_y);
+		
+		multiplied_y = curr_y * graph2->Eval(curr_x);
+		
+		multiplied->SetPoint(i, curr_x, multiplied_y);
+	}
+	
+	// Cleanup
+	if (replace) {
+		delete current;
+	}
+	
+	return multiplied;
+}
+
+TGraph *SpectraPlot::TGraphDivide(TGraph *graph1, TGraph *graph2, bool replace) {
+	
+	Int_t graphsize = graph1->GetN();
+	
+	TGraph *current, *divided;
+	
+	// Allocate new TGraph depending on the value of replace
+	if (replace) {
+		current = new TGraph(*graph1);
+		divided = graph1;
+	} else {
+		current = graph1;
+		divided = new TGraph(*graph1);
+		
+		// Rename the new TGraph
+		std::stringstream name;
+		name << graph1->GetName() << "_/_" << graph2->GetName();
+		divided->SetName(name.str().c_str());
+	}
+	
+	// Step through the graph1 data and divide interpolated values from graph2
+	Double_t curr_x, curr_y, divided_y;
+	for (int i = 0; i < graphsize; i++) {
+		current->GetPoint(i, curr_x, curr_y);
+		
+		divided_y = curr_y / graph2->Eval(curr_x);
+		
+		divided->SetPoint(i, curr_x, divided_y);
+	}
+	
+	// Cleanup
+	if (replace) {
+		delete current;
+	}
+	
+	return divided;
 }
