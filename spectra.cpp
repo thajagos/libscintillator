@@ -792,3 +792,39 @@ TGraph *SpectraPlot::TGraphDivide(TGraph *graph1, TGraph *graph2, bool replace) 
 	
 	return divided;
 }
+
+
+TGraph *SpectraPlot::TGraphSubrange(TGraph *graph, Double_t xmin, Double_t xmax, bool replace) {
+	
+	Int_t graphsize = graph->GetN();
+	
+	// Allocate a new TGraph to hold the subrange
+	TGraph *subrange = new TGraph();
+	
+	// Rename the new TGraph
+	std::stringstream name;
+	name << graph->GetName() << "_" << xmin << "-" << xmax;
+	
+	// Step through the graph data and select only points w/ x-values that are inclusively between xmin and xmax
+	Double_t curr_x, curr_y;
+	for (int i = 0; i < graphsize; i++) {
+		graph->GetPoint(i, curr_x, curr_y);
+		
+		if (curr_x >= xmin && curr_x <= xmax) {
+			subrange->SetPoint(subrange->GetN(), curr_x, curr_y);
+		}
+	}
+	
+	if (replace) {
+		
+		*graph = *subrange;
+		
+		// Cleanup
+		delete subrange;
+		
+		return graph;
+		
+	} else {
+		return subrange;
+	}
+}

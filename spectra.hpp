@@ -61,6 +61,8 @@ public:
 	static TGraph *TGraphMultiply(TGraph *graph1, TGraph *graph2, bool replace=false);		// graph1 * graph2
 	static TGraph *TGraphDivide(TGraph *graph1, TGraph *graph2, bool replace=false);		// graph1 / graph2
 	
+	static TGraph *TGraphSubrange(TGraph *graph, Double_t xmin, Double_t xmax, bool replace=false);
+	
 	
 };
 
