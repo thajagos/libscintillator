@@ -641,6 +641,158 @@ TGraph *SpectraPlot::BaselineSubtractAverage(TGraph *graph, Double_t bl_start, D
 }
 
 
+TGraph *SpectraPlot::TGraphAdd(TGraph *graph, Double_t value, bool replace) {
+	
+	Int_t graphsize = graph->GetN();
+	
+	TGraph *current, *added;
+	
+	// Allocate new TGraph depending on the value of replace
+	if (replace) {
+		current = new TGraph(*graph);
+		added = graph;
+	} else {
+		current = graph;
+		added = new TGraph(*graph);
+		
+		// Rename the new TGraph
+		std::stringstream name;
+		name << graph->GetName() << "_+_" << value;
+		added->SetName(name.str().c_str());
+	}
+	
+	// Step through the graph data and add value to each point
+	Double_t curr_x, curr_y, added_y;
+	for (int i = 0; i < graphsize; i++) {
+		current->GetPoint(i, curr_x, curr_y);
+		
+		added_y = curr_y + value;
+		
+		added->SetPoint(i, curr_x, added_y);
+	}
+	
+	// Cleanup
+	if (replace) {
+		delete current;
+	}
+	
+	return added;
+}
+
+TGraph *SpectraPlot::TGraphSubtract(TGraph *graph, Double_t value, bool replace) {
+	
+	Int_t graphsize = graph->GetN();
+	
+	TGraph *current, *subtracted;
+	
+	// Allocate new TGraph depending on the value of replace
+	if (replace) {
+		current = new TGraph(*graph);
+		subtracted = graph;
+	} else {
+		current = graph;
+		subtracted = new TGraph(*graph);
+		
+		// Rename the new TGraph
+		std::stringstream name;
+		name << graph->GetName() << "_+_" << value;
+		subtracted->SetName(name.str().c_str());
+	}
+	
+	// Step through the graph data and subtract value from each point
+	Double_t curr_x, curr_y, subtracted_y;
+	for (int i = 0; i < graphsize; i++) {
+		current->GetPoint(i, curr_x, curr_y);
+		
+		subtracted_y = curr_y - value;
+		
+		subtracted->SetPoint(i, curr_x, subtracted_y);
+	}
+	
+	// Cleanup
+	if (replace) {
+		delete current;
+	}
+	
+	return subtracted;
+}
+
+TGraph *SpectraPlot::TGraphMultiply(TGraph *graph, Double_t value, bool replace) {
+	
+	Int_t graphsize = graph->GetN();
+	
+	TGraph *current, *multiplied;
+	
+	// Allocate new TGraph depending on the value of replace
+	if (replace) {
+		current = new TGraph(*graph);
+		multiplied = graph;
+	} else {
+		current = graph;
+		multiplied = new TGraph(*graph);
+		
+		// Rename the new TGraph
+		std::stringstream name;
+		name << graph->GetName() << "_+_" << value;
+		multiplied->SetName(name.str().c_str());
+	}
+	
+	// Step through the graph data and multiply each point by value
+	Double_t curr_x, curr_y, multiplied_y;
+	for (int i = 0; i < graphsize; i++) {
+		current->GetPoint(i, curr_x, curr_y);
+		
+		multiplied_y = curr_y * value;
+		
+		multiplied->SetPoint(i, curr_x, multiplied_y);
+	}
+	
+	// Cleanup
+	if (replace) {
+		delete current;
+	}
+	
+	return multiplied;
+}
+
+TGraph *SpectraPlot::TGraphDivide(TGraph *graph, Double_t value, bool replace) {
+	
+	Int_t graphsize = graph->GetN();
+	
+	TGraph *current, *divided;
+	
+	// Allocate new TGraph depending on the value of replace
+	if (replace) {
+		current = new TGraph(*graph);
+		divided = graph;
+	} else {
+		current = graph;
+		divided = new TGraph(*graph);
+		
+		// Rename the new TGraph
+		std::stringstream name;
+		name << graph->GetName() << "_+_" << value;
+		divided->SetName(name.str().c_str());
+	}
+	
+	// Step through the graph data and divide each point by value
+	Double_t curr_x, curr_y, divided_y;
+	for (int i = 0; i < graphsize; i++) {
+		current->GetPoint(i, curr_x, curr_y);
+		
+		divided_y = curr_y / value;
+		
+		divided->SetPoint(i, curr_x, divided_y);
+	}
+	
+	// Cleanup
+	if (replace) {
+		delete current;
+	}
+	
+	return divided;
+}
+
 TGraph *SpectraPlot::TGraphAdd(TGraph *graph1, TGraph *graph2, bool replace) {
 	
 	Int_t graphsize = graph1->GetN();

@@ -56,6 +56,11 @@ public:
 	
 	static TGraph *BaselineSubtractAverage(TGraph *graph, Double_t bl_start, Double_t bl_end, Double_t bl_dx, bool replace=false);
 	
+	static TGraph *TGraphAdd(TGraph *graph, Double_t value, bool replace=false);			// graph + value
+	static TGraph *TGraphSubtract(TGraph *graph, Double_t value, bool replace=false);		// graph - value
+	static TGraph *TGraphMultiply(TGraph *graph, Double_t value, bool replace=false);		// graph * value
+	static TGraph *TGraphDivide(TGraph *graph, Double_t value, bool replace=false);			// graph / value
+	
 	static TGraph *TGraphAdd(TGraph *graph1, TGraph *graph2, bool replace=false);			// graph1 + graph2
 	static TGraph *TGraphSubtract(TGraph *graph1, TGraph *graph2, bool replace=false);		// graph1 - graph2
 	static TGraph *TGraphMultiply(TGraph *graph1, TGraph *graph2, bool replace=false);		// graph1 * graph2
