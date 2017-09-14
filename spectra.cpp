@@ -695,7 +695,7 @@ TGraph *SpectraPlot::TGraphSubtract(TGraph *graph, Double_t value, bool replace)
 		
 		// Rename the new TGraph
 		std::stringstream name;
-		name << graph->GetName() << "_+_" << value;
+		name << graph->GetName() << "_-_" << value;
 		subtracted->SetName(name.str().c_str());
 	}
 	
@@ -733,7 +733,7 @@ TGraph *SpectraPlot::TGraphMultiply(TGraph *graph, Double_t value, bool replace)
 		
 		// Rename the new TGraph
 		std::stringstream name;
-		name << graph->GetName() << "_+_" << value;
+		name << graph->GetName() << "_*_" << value;
 		multiplied->SetName(name.str().c_str());
 	}
 	
@@ -771,7 +771,7 @@ TGraph *SpectraPlot::TGraphDivide(TGraph *graph, Double_t value, bool replace) {
 		
 		// Rename the new TGraph
 		std::stringstream name;
-		name << graph->GetName() << "_+_" << value;
+		name << graph->GetName() << "_/_" << value;
 		divided->SetName(name.str().c_str());
 	}
 	
