@@ -2,6 +2,7 @@
 
 #include <fstream>
 #include <iostream>
+#include <sstream>
 
 #include <libgen.h>
 #include <cmath>
@@ -562,6 +563,46 @@ TNtupleD *LightYieldPlot::ReadDataFromPLFile(const char *name, const char *path)
 	return data;
 }
 
+TNtupleD *LightYieldPlot::ReadDataFromPLFile(const char *name, const char *path, Double_t xmin, Double_t xmax) {
+	
+	std::ifstream input(path);
+	if (!input) {
+		std::cerr << "Error: could not open file for path: " << path << std::endl;
+		return NULL;
+	}
+	
+	for (size_t i = 0; i < pl_file_skiplines; i++) {
+		std::string line;
+		getline(input, line);
+	}
+	
+	std::string dataname = std::string(name);
+	dataname.append("_plfile");
+	
+	TNtupleD *data = new TNtupleD(dataname.c_str(), dataname.c_str(), pl_file_read_format.c_str());
+	data->ReadStream(input, NULL, pl_file_delim);
+	
+	if (std::isfinite(xmin) || std::isfinite(xmax)){
+		
+		std::ostringstream selection;
+		
+		if (std::isfinite(xmin)) {
+			selection << "wavelength" << " >= " << xmin << " && ";
+		}
+		if (std::isfinite(xmax)) {
+			selection << "wavelength" << " <= " << xmax;
+		}
+		
+		TNtupleD *range = (TNtupleD *) data->CopyTree(selection.str().c_str());
+		
+		delete data;
+		
+		data = range;
+	}
+	
+	return data;
+}
+
 TNtupleD *LightYieldPlot::ReadDataFromQEFile(const char *name, const char *path) {
 	
 	std::ifstream input(path);
@@ -827,6 +868,23 @@ Int_t LightYieldPlot::ReadNewStandard(const char *name, const char *gamma_path, 
 	return 0;
 }
 
+Int_t LightYieldPlot::ReadNewStandard(const char *name, const char *gamma_path, const char *pl_path, Double_t pl_xmin, Double_t pl_xmax, size_t qe_index) {
+	
+	TNtupleD *gamma_data = ReadDataFromGammaFile(name, gamma_path);
+	if (gamma_data == NULL) {
+		return -1;
+	}
+	
+	TNtupleD *pl_data = ReadDataFromPLFile(name, pl_path, pl_xmin, pl_xmax);
+	if (pl_data == NULL) {
+		return -1;
+	}
+	
+	standards.push_back(new LYStandard(name, gamma_data, pl_data, qe_data[qe_index]));
+	
+	return 0;
+}
+
 Int_t LightYieldPlot::ReadNewSample(const char *name, const char *gamma_path, const char *pl_path, size_t qe_index, size_t std_index) {
 	
 	TNtupleD *gamma_data = ReadDataFromGammaFile(name, gamma_path);
@@ -835,6 +893,23 @@ Int_t LightYieldPlot::ReadNewSample(const char *name, const char *gamma_path, co
 	}
 	
 	TNtupleD *pl_data = ReadDataFromPLFile(name, pl_path);
+	if (pl_data == NULL) {
+		return -1;
+	}
+	
+	samples.push_back(new LYSample(name, gamma_data, pl_data, qe_data[qe_index], standards[std_index]));
+	
+	return 0;
+}
+
+Int_t LightYieldPlot::ReadNewSample(const char *name, const char *gamma_path, const char *pl_path, Double_t pl_xmin, Double_t pl_xmax, size_t qe_index, size_t std_index) {
+	
+	TNtupleD *gamma_data = ReadDataFromGammaFile(name, gamma_path);
+	if (gamma_data == NULL) {
+		return -1;
+	}
+	
+	TNtupleD *pl_data = ReadDataFromPLFile(name, pl_path, pl_xmin, pl_xmax);
 	if (pl_data == NULL) {
 		return -1;
 	}

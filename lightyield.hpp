@@ -179,6 +179,7 @@ public:
 private:
 	TNtupleD *ReadDataFromGammaFile(const char *name, const char *path);
 	TNtupleD *ReadDataFromPLFile(const char *name, const char *path);
+	TNtupleD *ReadDataFromPLFile(const char *name, const char *path, Double_t xmin, Double_t xmax);
 	TNtupleD *ReadDataFromQEFile(const char *name, const char *path);
 	
 	Int_t CreateNewGammaPlot();
@@ -191,7 +192,9 @@ private:
 	
 public:
 	Int_t ReadNewStandard(const char *name, const char *gamma_path, const char *pl_path, size_t qe_index);
+	Int_t ReadNewStandard(const char *name, const char *gamma_path, const char *pl_path, Double_t pl_xmin, Double_t pl_xmax, size_t qe_index);
 	Int_t ReadNewSample(const char *name, const char *gamma_path, const char *pl_path, size_t qe_index, size_t std_index);
+	Int_t ReadNewSample(const char *name, const char *gamma_path, const char *pl_path, Double_t pl_xmin, Double_t pl_xmax, size_t qe_index, size_t std_index);
 	Int_t ReadNewQEData(const char *name, const char *path);
 	
 	void DrawGammaPlot();
