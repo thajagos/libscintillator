@@ -208,6 +208,7 @@ public:
 	Int_t FindSampleComptonEdgePosition(size_t index, Double_t fit_start, Double_t fit_end, Double_t edge_pos_guess, Double_t edge_width_guess);
 	void SetStandardLightYield(size_t index, Double_t value) { standards[index]->SetLightYield(value); };
 	Int_t CalculateSampleLightYields();
+	Double_t *GetSampleLightYields(size_t *n=NULL);
 	
 	static TGraph *CreateTGraphForGamma(const char *name, const char *path, TNtupleD **data_p=NULL);
 	

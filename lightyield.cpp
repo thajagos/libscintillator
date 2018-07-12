@@ -1070,6 +1070,28 @@ Int_t LightYieldPlot::CalculateSampleLightYields() {
 	return 0;
 }
 
+Double_t *LightYieldPlot::GetSampleLightYields(size_t *n) {
+	
+	Double_t *results = (Double_t *) malloc(sizeof(Double_t) * samples.size());
+	
+	for (size_t i = 0; i < samples.size(); i++) {
+		
+		Double_t sample_ly = samples[i]->LightYield();
+		
+		if(std::isnan(sample_ly) == 0) {
+			results[i] = sample_ly;
+		} else {
+			return NULL;
+		}
+	}
+	
+	if (n != NULL) {
+		*n = samples.size();
+	}
+	
+	return results;
+}
+
 TGraph *LightYieldPlot::CreateTGraphForGamma(const char *name, const char *path, TNtupleD **data_p) {
 	
 	std::ifstream input(path);
